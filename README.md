@@ -18,7 +18,7 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 | --- | --- |
 | 저장소 | https://github.com/jjeremy1206-dot/tv-matjip-note (public) |
 | 피드(앱 기본값) | https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json |
-| 워크플로 | `.github/workflows/update-broadcasts.yml` — 매일 21:00 KST(cron `0 12 * * *`) + 수동 실행 |
+| 워크플로 | `collector/update-broadcasts.yml` (실행본은 같은 내용을 `.github/workflows/update-broadcasts.yml` 로 저장소에 추가) — 매일 21:00 KST(cron `0 12 * * *`) + 수동 실행 |
 | 수집기 | `collector/fetch_broadcasts.py` — `collector/sources.json` 소스 + `collector/inbox/*.json` 병합 → JSON 검증 → `peaceiris/actions-gh-pages@v4` 로 `gh-pages` 브랜치에 배포 |
 
 매일 밤 워크플로가 돕니다.
@@ -32,6 +32,9 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 > JS 렌더링 페이지라서 `entry_pattern` 으로 긁을 수 있는 정적 표가 없습니다(2026-12-14 확인).
 > 그래서 지금은 **기존 90곳을 유지하면서 갱신 시각만 올리는 상태**이고, 새 회차는
 > `collector/inbox/YYYY-MM-DD.json` 에 항목을 넣으면 다음 실행에서 자동 병합됩니다.
+>
+> `gh-pages` 브랜치에는 현재 `broadcasts.json`(90곳)이 배포되어 있습니다.
+> 저장소에 `.github/workflows/update-broadcasts.yml` 을 추가하면 이후에는 Actions 가 매일 자동으로 갱신합니다.
 
 ---
 
