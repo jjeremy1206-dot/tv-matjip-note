@@ -12,29 +12,30 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 
 ---
 
-## 0. 자동 업데이트 배포 (GitHub Actions + GitHub Pages)
+## 0. 배포와 자동 업데이트 (GitHub Pages)
 
 | 항목 | 값 |
 | --- | --- |
 | 저장소 | https://github.com/jjeremy1206-dot/tv-matjip-note (public) |
 | 피드(앱 기본값) | https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json |
-| 워크플로 | `collector/update-broadcasts.yml` (실행본은 같은 내용을 `.github/workflows/update-broadcasts.yml` 로 저장소에 추가) — 매일 21:00 KST(cron `0 12 * * *`) + 수동 실행 |
-| 수집기 | `collector/fetch_broadcasts.py` — `collector/sources.json` 소스 + `collector/inbox/*.json` 병합 → JSON 검증 → `peaceiris/actions-gh-pages@v4` 로 `gh-pages` 브랜치에 배포 |
+| Pages 설정 | `Deploy from a branch` → `gh-pages` /(root) |
+| 배포된 브랜치 | `gh-pages` — `broadcasts.json`(90곳) + `.nojekyll` |
+| 수집기 | `collector/fetch_broadcasts.py` — `collector/sources.json` 소스 + `collector/inbox/*.json` 병합 → 필수 항목·보관 기간(30일) 검증 → `public/broadcasts.json` 갱신 |
 
-매일 밤 워크플로가 돕니다.
+**자동 업데이트 방식:** 피클(Pickle) 예약 작업이 매일 **21:15(KST)** 에
+① 그날 방영분을 조사해 `collector/inbox/YYYY-MM-DD.json` 에 넣고
+② `fetch_broadcasts.py` 로 기존 데이터와 병합한 뒤
+③ `gh-pages` 브랜치에 `broadcasts.json` 을 푸시합니다.
+Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로 갱신됩니다.
 
-1. 기존 `public/broadcasts.json` 을 읽고 `collector/sources.json` 의 `enabled=true` 소스와 `collector/inbox/*.json` 을 병합
-2. 필수 항목(방영일·방송사·프로그램·상호·지역·출처)과 보관 기간(기본 30일)을 검증
-3. 검증 스텝이 JSON 전체를 다시 확인한 뒤 `gh-pages` 브랜치로 배포 → 위 피드 주소가 갱신됨
+`collector/update-broadcasts.yml` 은 같은 일을 GitHub Actions 로 돌리고 싶을 때 쓰는 워크플로 원본입니다
+(저장소에 `.github/workflows/update-broadcasts.yml` 로 넣으면 매일 21:00 KST 자동 실행 + 수동 실행).
+현재 이 저장소에는 등록하지 않았고, 예약 작업이 그 역할을 대신합니다.
 
 > 현재 `collector/sources.json` 의 방송사 자동 수집 소스 4개는 모두 `enabled=false` 입니다.
 > KBS 생생정보 페이지는 서버가 비정상 호출을 `403` 으로 막고, SBS 생방송 투데이 페이지는
 > JS 렌더링 페이지라서 `entry_pattern` 으로 긁을 수 있는 정적 표가 없습니다(2026-12-14 확인).
-> 그래서 지금은 **기존 90곳을 유지하면서 갱신 시각만 올리는 상태**이고, 새 회차는
-> `collector/inbox/YYYY-MM-DD.json` 에 항목을 넣으면 다음 실행에서 자동 병합됩니다.
->
-> `gh-pages` 브랜치에는 현재 `broadcasts.json`(90곳)이 배포되어 있습니다.
-> 저장소에 `.github/workflows/update-broadcasts.yml` 을 추가하면 이후에는 Actions 가 매일 자동으로 갱신합니다.
+> 그래서 새 회차는 `collector/inbox/YYYY-MM-DD.json` 으로 넣습니다(위 예약 작업이 이 일을 합니다).
 
 ---
 
@@ -126,7 +127,6 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 
 ```
 tv-matjip-android/
-├── .github/workflows/update-broadcasts.yml # 실제 실행되는 워크플로(매일 21:00 KST → gh-pages)
 ├── app/src/main/
 │   ├── assets/broadcasts.json               # 방송 데이터(피드 스키마 v1, 90곳)
 │   ├── java/com/tvmatjip/android/
