@@ -3,10 +3,35 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.2.0** (versionCode 2)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.2.1** (versionCode 3)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
-- 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽습니다.
-  설정에서 **원격 JSON 피드 URL**을 넣으면 매일 갱신되는 데이터를 자동으로 받아옵니다.
+- 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
+  **기본 원격 피드** `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json` 를 내장해
+  앱을 열면(그리고 새로고침 버튼을 누르면) 매일 갱신되는 데이터를 자동으로 받아옵니다.
+  (오프라인이거나 피드가 깨졌으면 내장 데이터로 조용히 폴백)
+
+---
+
+## 0. 자동 업데이트 배포 (GitHub Actions + GitHub Pages)
+
+| 항목 | 값 |
+| --- | --- |
+| 저장소 | https://github.com/jjeremy1206-dot/tv-matjip-note (public) |
+| 피드(앱 기본값) | https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json |
+| 워크플로 | `.github/workflows/update-broadcasts.yml` — 매일 21:00 KST(cron `0 12 * * *`) + 수동 실행 |
+| 수집기 | `collector/fetch_broadcasts.py` — `collector/sources.json` 소스 + `collector/inbox/*.json` 병합 → JSON 검증 → `peaceiris/actions-gh-pages@v4` 로 `gh-pages` 브랜치에 배포 |
+
+매일 밤 워크플로가 돕니다.
+
+1. 기존 `public/broadcasts.json` 을 읽고 `collector/sources.json` 의 `enabled=true` 소스와 `collector/inbox/*.json` 을 병합
+2. 필수 항목(방영일·방송사·프로그램·상호·지역·출처)과 보관 기간(기본 30일)을 검증
+3. 검증 스텝이 JSON 전체를 다시 확인한 뒤 `gh-pages` 브랜치로 배포 → 위 피드 주소가 갱신됨
+
+> 현재 `collector/sources.json` 의 방송사 자동 수집 소스 4개는 모두 `enabled=false` 입니다.
+> KBS 생생정보 페이지는 서버가 비정상 호출을 `403` 으로 막고, SBS 생방송 투데이 페이지는
+> JS 렌더링 페이지라서 `entry_pattern` 으로 긁을 수 있는 정적 표가 없습니다(2026-12-14 확인).
+> 그래서 지금은 **기존 90곳을 유지하면서 갱신 시각만 올리는 상태**이고, 새 회차는
+> `collector/inbox/YYYY-MM-DD.json` 에 항목을 넣으면 다음 실행에서 자동 병합됩니다.
 
 ---
 
@@ -85,9 +110,11 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 
 ### 설정 탭 — 원격 JSON 동기화
 - **데이터 상태**: 출처(내장/원격 캐시/방금 갱신), 마지막 갱신 시각, 수집 건수, 수록 방영일
-- **원격 JSON 피드 주소** 입력 → `저장 후 새로고침`
+- **원격 JSON 피드 주소**: 앱에 기본값(`https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json`)이 들어 있어 따로 입력하지 않아도 됩니다.
+  - 앱을 열면 조용히(스낵바 없이) 최신 피드를 확인하고, 새로고침 버튼을 누르면 결과를 스낵바로도 알려 줍니다.
+  - `저장 후 새로고침` / `기본 피드 주소로 되돌리기` / `원격 주소 지우고 내장 데이터로 되돌리기`
   - 성공: 원격 데이터로 교체 + 내부 저장소(`filesDir/broadcasts_remote.json`)에 캐시
-  - 실패/오프라인/주소 없음: **내장 `assets/broadcasts.json` 으로 조용히 폴백**, 스낵바로 안내
+  - 실패/오프라인/주소 없음: **내장 `assets/broadcasts.json` 으로 조용히 폴백**
 - 상단 앱바의 새로고침 버튼도 같은 동작
 
 ---
@@ -96,6 +123,7 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 
 ```
 tv-matjip-android/
+├── .github/workflows/update-broadcasts.yml # 실제 실행되는 워크플로(매일 21:00 KST → gh-pages)
 ├── app/src/main/
 │   ├── assets/broadcasts.json               # 방송 데이터(피드 스키마 v1, 90곳)
 │   ├── java/com/tvmatjip/android/
@@ -156,9 +184,9 @@ python3 collector/tests/test_fetch_broadcasts.py  # 수집기 테스트
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 16.7MB, versionCode 2 / versionName 0.2.0 |
-| APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug, SHA-256 `6D:A2:3E:…:BB:B0`) 로 서명 확인 |
-| 단위 테스트 | **34개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식·12/1~14 수록 범위·평일 2곳 이상, 날짜/방송사/프로그램/검색/정렬/칩 라벨, 블로그 검색 URL 인코딩, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응 |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 16.7MB, versionCode 3 / versionName 0.2.1 |
+| APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug, SHA-256 `6D:A2:3E:…:BB:B0`) 로 서명 확인(apksigner) |
+| 단위 테스트 | **37개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식·12/1~14 수록 범위·평일 2곳 이상, 날짜/방송사/프로그램/검색/정렬/칩 라벨, 블로그 검색 URL 인코딩, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응, 기본 피드 URL 형식 |
 | 수집기 테스트 | **6개 통과** — 소스 파싱, 인박스 병합, blogUrl 보존·비정상 값 제거, 만료 정리, 정렬, dry-run, 소스 실패 시 기존 데이터 보존 |
 | 산출물 | `downloads/tv-matjip-android-debug.apk`, `downloads/tv-matjip-android.zip` |
 

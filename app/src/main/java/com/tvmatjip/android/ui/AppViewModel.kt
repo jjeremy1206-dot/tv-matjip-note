@@ -38,7 +38,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** 화면 하단 안내/오류 메시지. 소비하면 다시 null 로 둔다. */
     var message by mutableStateOf<String?>(null)
 
-    var remoteUrl by mutableStateOf(prefs.getString(KEY_REMOTE_URL, "") ?: "")
+    var remoteUrl by mutableStateOf(prefs.getString(KEY_REMOTE_URL, null) ?: DEFAULT_REMOTE_URL)
         private set
 
     /** 선택한 방영일(YYYY-MM-DD). null 이면 전체. */
@@ -57,6 +57,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         loadInitial()
+        // 기본 원격 피드(또는 사용자가 넣은 주소)가 있으면 앱을 열 때 조용히 최신 데이터를 확인한다.
+        if (remoteUrl.isNotBlank()) refresh(showResultMessage = false)
     }
 
     // ── 데이터 불러오기 ─────────────────────────────────────────────
@@ -83,10 +85,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** 설정/상단 새로고침: 원격 JSON 피드를 받아 최신 데이터로 교체한다. */
-    fun refresh() {
+    fun refresh(showResultMessage: Boolean = true) {
         val url = remoteUrl.trim()
         if (url.isBlank()) {
-            message = "원격 JSON 주소가 비어 있어 내장 데이터를 보여주고 있습니다. 설정에서 주소를 넣으면 자동 갱신을 쓸 수 있습니다."
+            if (showResultMessage) {
+                message = "원격 JSON 주소가 비어 있어 내장 데이터를 보여주고 있습니다. 설정에서 주소를 넣으면 자동 갱신을 쓸 수 있습니다."
+            }
             return
         }
         if (loading) return
@@ -107,10 +111,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     selectedProgram = selectedProgram?.takeIf { name ->
                         fetched.items.any { it.program.equals(name, ignoreCase = true) }
                     }
-                    message = "최신 방송 데이터 ${fetched.items.size}곳을 받았습니다."
+                    message = "최신 방송 데이터 ${fetched.items.size}곳을 받았습니다.".takeIf { showResultMessage }
                 }
                 .onFailure { error ->
-                    message = "원격 데이터를 받지 못했습니다(${error.message}). 내장 데이터로 계속 보여드립니다."
+                    message = ("원격 데이터를 받지 못했습니다(${error.message}). 내장 데이터로 계속 보여드립니다.")
+                        .takeIf { showResultMessage }
                 }
             loading = false
         }
@@ -119,6 +124,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun updateRemoteUrl(newUrl: String) {
         remoteUrl = newUrl
         prefs.edit().putString(KEY_REMOTE_URL, newUrl.trim()).apply()
+    }
+
+    /** 기본 피드 주소로 되돌리고 바로 새로고침한다. */
+    fun restoreDefaultRemoteUrl() {
+        updateRemoteUrl(DEFAULT_REMOTE_URL)
+        refresh()
     }
 
     fun resetToAsset() {
@@ -215,10 +226,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return current
     }
 
-    private companion object {
-        const val PREFS = "tvmatjip_prefs"
-        const val KEY_REMOTE_URL = "remote_url"
-        const val KEY_FAVORITES = "favorites"
-        const val KEY_FETCHED_AT = "remote_fetched_at"
+    companion object {
+        /** 설정 화면에서 안내하는 기본 피드 주소. */
+        const val DEFAULT_FEED_URL = BroadcastRepository.DEFAULT_REMOTE_URL
+
+        private const val DEFAULT_REMOTE_URL = DEFAULT_FEED_URL
+        private const val PREFS = "tvmatjip_prefs"
+        private const val KEY_REMOTE_URL = "remote_url"
+        private const val KEY_FAVORITES = "favorites"
+        private const val KEY_FETCHED_AT = "remote_fetched_at"
     }
 }

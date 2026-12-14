@@ -63,5 +63,12 @@ class BroadcastRepository(private val context: Context) {
     companion object {
         const val ASSET_NAME = "broadcasts.json"
         const val CACHE_FILE_NAME = "broadcasts_remote.json"
+
+        /**
+         * 앱에 미리 넣어 두는 기본 원격 피드.
+         * GitHub Actions 가 매일 21:00(KST)에 갱신해 GitHub Pages 로 배포하는 broadcasts.json 이다.
+         * 설정에서 주소를 직접 바꾸지 않은 사용자는 이 주소로 자동 갱신된다.
+         */
+        const val DEFAULT_REMOTE_URL = "https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json"
     }
 }
