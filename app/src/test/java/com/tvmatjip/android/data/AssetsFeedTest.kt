@@ -1,0 +1,129 @@
+package com.tvmatjip.android.data
+
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+
+/** 앱에 내장된 broadcasts.json 자체를 검증한다(빌드 산출물에 들어가는 데이터). */
+class AssetsFeedTest {
+
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    private fun assetFile(): File {
+        val candidates = listOf(
+            File("src/main/assets/broadcasts.json"),
+            File("app/src/main/assets/broadcasts.json")
+        )
+        return candidates.firstOrNull { it.exists() }
+            ?: error("assets/broadcasts.json 을 찾지 못했습니다. 실행 위치: ${File("").absolutePath}")
+    }
+
+    private fun loadFeed(): BroadcastFeed {
+        val raw = assetFile().readText(Charsets.UTF_8)
+        return json.decodeFromString(BroadcastFeed.serializer(), raw)
+    }
+
+    @Test
+    fun `내장 피드가 파싱되고 항목이 60곳 이상이다`() {
+        val feed = loadFeed()
+        assertEquals(1, feed.schemaVersion)
+        assertTrue("수집 항목이 60곳 미만: ${feed.items.size}", feed.items.size >= 60)
+        assertTrue("피드 갱신 시각이 비었다", feed.updatedAt.isNotBlank())
+    }
+
+    @Test
+    fun `모든 항목이 필수 사실 정보를 갖춘다`() {
+        val feed = loadFeed()
+        for (item in feed.items) {
+            assertTrue("id 없음: $item", item.id.isNotBlank())
+            assertTrue("airDate 없음: ${item.id}", item.airDate.isNotBlank())
+            assertTrue("broadcaster 없음: ${item.id}", item.broadcaster.isNotBlank())
+            assertTrue("program 없음: ${item.id}", item.program.isNotBlank())
+            assertTrue("restaurant 없음: ${item.id}", item.restaurant.isNotBlank())
+            assertTrue("region 없음: ${item.id}", item.region.isNotBlank())
+            assertTrue("출처 URL 없음: ${item.id}", item.sourceUrl.startsWith("http"))
+            assertNotNull("방영일 형식 오류: ${item.id}", BroadcastFilters.parseDate(item.airDate))
+            // blogUrl 은 선택 필드다. 비어 있지 않으면 정상 주소여야 한다.
+            assertTrue(
+                "blogUrl 형식 오류: ${item.id} → ${item.blogUrl}",
+                item.blogUrl.isBlank() || item.blogUrl.startsWith("http")
+            )
+        }
+    }
+
+    @Test
+    fun `id 는 중복되지 않고 방영일은 수집 기간 안에 있다`() {
+        val feed = loadFeed()
+        val ids = feed.items.map { it.id }
+        assertEquals("id 중복: ${ids.size - ids.distinct().size}건", ids.size, ids.distinct().size)
+
+        val from = LocalDate.parse("2026-12-01")
+        val to = LocalDate.parse("2026-12-14")
+        for (item in feed.items) {
+            val date = BroadcastFilters.parseDate(item.airDate)!!
+            assertTrue(
+                "${item.id} 방영일($date)이 수집 기간(2026-12-01~14) 밖이다",
+                !date.isBefore(from) && !date.isAfter(to)
+            )
+        }
+    }
+
+    @Test
+    fun `12월 1일부터 14일까지 데이터가 있고 방영일이 12월이다`() {
+        val feed = loadFeed()
+        val dates = BroadcastFilters.availableDates(feed.items)
+        assertEquals("2026-12-14", dates.first())
+        assertEquals("2026-12-01", dates.last())
+        // 방송이 확인되지 않은 12/6(일)만 빠져 있다.
+        assertEquals(13, dates.size)
+        assertTrue(dates.contains("2026-12-11"))
+        assertTrue(dates.contains("2026-12-05"))
+    }
+
+    @Test
+    fun `평일은 하루 두 곳 이상 수록됐다`() {
+        val feed = loadFeed()
+        val counts = BroadcastFilters.countByDate(feed.items)
+        // 12/1~12/14 중 평일(월~금)만 확인한다.
+        for (day in 1..14) {
+            val date = LocalDate.of(2026, 12, day)
+            if (date.dayOfWeek.value >= 6) continue
+            val iso = date.toString()
+            val count = counts[iso] ?: 0
+            assertTrue("$iso 평일 수록 건수가 $count 곳이다", count >= 2)
+        }
+    }
+
+    @Test
+    fun `여러 방송사와 프로그램이 포함된다`() {
+        val feed = loadFeed()
+        val broadcasters = BroadcastFilters.availableBroadcasters(feed.items)
+        assertTrue("SBS 누락: $broadcasters", broadcasters.contains("SBS"))
+        assertTrue("KBS 누락: $broadcasters", broadcasters.contains("KBS"))
+        assertTrue("MBC 누락: $broadcasters", broadcasters.contains("MBC"))
+        assertTrue("MBN 누락: $broadcasters", broadcasters.contains("MBN"))
+
+        val programs = BroadcastFilters.availablePrograms(feed.items)
+        assertTrue("생생정보 누락: $programs", programs.contains("2TV 생생정보"))
+        assertTrue("생방송 투데이 누락: $programs", programs.contains("생방송 투데이"))
+        assertTrue("오늘N 누락: $programs", programs.contains("오늘N"))
+        assertTrue("6시 내고향 누락: $programs", programs.contains("6시 내고향"))
+        assertTrue("동네 한 바퀴 누락: $programs", programs.contains("동네 한 바퀴"))
+        assertTrue("생활의 달인 누락: $programs", programs.contains("생활의 달인"))
+    }
+
+    @Test
+    fun `깨진 JSON 은 예외로 끝나 폴백할 수 있다`() {
+        try {
+            json.decodeFromString(BroadcastFeed.serializer(), "{ this is not json }")
+            fail("깨진 JSON 인데 파싱이 성공했다")
+        } catch (expected: Exception) {
+            assertTrue(true)
+        }
+    }
+}

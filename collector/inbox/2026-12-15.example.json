@@ -1,0 +1,23 @@
+{
+  "_comment": "형식 예시입니다. 파일 이름이 .example.json 으로 끝나면 수집기가 무시합니다. 실제 회차를 넣을 때는 2026-12-15.json 처럼 복사해서 쓰세요.",
+  "items": [
+    {
+      "airDate": "2026-12-15",
+      "broadcaster": "SBS",
+      "channel": "SBS",
+      "program": "생방송 투데이",
+      "episode": "4147회",
+      "corner": "대식가",
+      "restaurant": "예시식당",
+      "region": "서울 마포구",
+      "address": "서울 마포구 예시로 1",
+      "phone": "",
+      "mainMenu": "예시 메뉴",
+      "priceNote": "",
+      "summary": "방송에서 소개된 내용을 한 줄로 직접 씁니다.",
+      "sourceUrl": "https://example.com/article",
+      "sourceName": "출처 이름",
+      "verifiedAt": "2026-12-15"
+    }
+  ]
+}

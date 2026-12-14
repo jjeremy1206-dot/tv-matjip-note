@@ -1,0 +1,54 @@
+{
+  "_comment": [
+    "방송사 공개 페이지/게시판을 수집 소스로 등록하는 파일입니다.",
+    "enabled=false 인 소스는 건너뜁니다. url 과 entry_pattern 을 채운 뒤 enabled 를 true 로 바꾸세요.",
+    "entry_pattern 은 파이썬 정규식이며, (?P<airDate>...), (?P<restaurant>...), (?P<address>...) 처럼",
+    "이름 있는 그룹으로 값을 뽑습니다. 사이트 개편으로 추출이 깨지면 이 패턴만 고치면 됩니다.",
+    "방송사 약관·robots.txt 를 확인하고, 요청은 하루 한 번 이내로 유지하세요."
+  ],
+  "sources": [
+    {
+      "id": "kbs-saengsaeng-board",
+      "enabled": false,
+      "kind": "html",
+      "broadcaster": "KBS",
+      "channel": "KBS 2TV",
+      "program": "2TV 생생정보",
+      "sourceName": "KBS 생생정보 방송정보",
+      "url": "",
+      "entry_pattern": "<tr[^>]*>.*?(?P<airDate>\\d{4}[.-]\\d{1,2}[.-]\\d{1,2}).*?<td[^>]*>(?P<corner>[^<]*)</td>.*?<td[^>]*>(?P<restaurant>[^<]*)</td>.*?<td[^>]*>(?P<region>[^<]*)</td>.*?<td[^>]*>(?P<address>[^<]*)</td>.*?<td[^>]*>(?P<phone>[^<]*)</td>.*?</tr>"
+    },
+    {
+      "id": "sbs-live-today-board",
+      "enabled": false,
+      "kind": "html",
+      "broadcaster": "SBS",
+      "channel": "SBS",
+      "program": "생방송 투데이",
+      "sourceName": "SBS 생방송 투데이 방송정보",
+      "url": "",
+      "entry_pattern": "<li[^>]*>.*?(?P<airDate>\\d{4}[.-]\\d{1,2}[.-]\\d{1,2}).*?<strong[^>]*>(?P<restaurant>[^<]*)</strong>.*?(?P<corner>[^<]*).*?<span[^>]*>(?P<region>[^<]*)</span>.*?</li>"
+    },
+    {
+      "id": "kbs-6si-board",
+      "enabled": false,
+      "kind": "html",
+      "broadcaster": "KBS",
+      "channel": "KBS 1TV",
+      "program": "6시 내고향",
+      "sourceName": "KBS 6시 내고향 방송정보",
+      "url": "",
+      "entry_pattern": "<div class=\"item\".*?(?P<airDate>\\d{4}[.-]\\d{1,2}[.-]\\d{1,2}).*?<a[^>]*href=\"(?P<sourceUrl>[^\"]+)\"[^>]*>(?P<restaurant>[^<]*)</a>.*?<p[^>]*>(?P<region>[^<]*)</p>.*?</div>"
+    },
+    {
+      "id": "own-published-feed",
+      "enabled": false,
+      "kind": "json",
+      "broadcaster": "",
+      "channel": "",
+      "program": "",
+      "sourceName": "자체 배포 피드",
+      "url": "https://<깃허브아이디>.github.io/tv-matjip-data/broadcasts.json"
+    }
+  ]
+}
