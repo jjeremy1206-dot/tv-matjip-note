@@ -49,10 +49,7 @@ fun SettingsScreen(
             StatusLine("출처", viewModel.dataSourceLabel)
             StatusLine("마지막 갱신", viewModel.lastUpdatedLabel)
             StatusLine("수집된 맛집", "${viewModel.totalCount}곳")
-            StatusLine(
-                "방영일",
-                viewModel.dateOptions.joinToString(" · ") { it.takeLast(5) }.ifBlank { "없음" }
-            )
+            StatusLine("방영일", viewModel.dateRangeLabel)
         }
 
         SettingsCard(title = "원격 JSON 피드") {

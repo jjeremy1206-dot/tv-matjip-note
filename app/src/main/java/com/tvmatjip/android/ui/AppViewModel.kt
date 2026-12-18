@@ -2,6 +2,7 @@ package com.tvmatjip.android.ui
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,7 +12,9 @@ import com.tvmatjip.android.data.BroadcastFeed
 import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
 import com.tvmatjip.android.data.BroadcastRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -56,25 +59,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     init {
-        loadInitial()
-        // 기본 원격 피드(또는 사용자가 넣은 주소)가 있으면 앱을 열 때 조용히 최신 데이터를 확인한다.
-        if (remoteUrl.isNotBlank()) refresh(showResultMessage = false)
+        // 1,687곳(약 1.8MB JSON)을 첫 화면에서 바로 읽으면 멈칫할 수 있어 읽기·파싱은 IO 스레드에서 한다.
+        viewModelScope.launch {
+            loading = true
+            loadInitial()
+            loading = false
+            // 기본 원격 피드(또는 사용자가 넣은 주소)가 있으면 앱을 열 때 조용히 최신 데이터를 확인한다.
+            if (remoteUrl.isNotBlank()) refresh(showResultMessage = false)
+        }
     }
 
     // ── 데이터 불러오기 ─────────────────────────────────────────────
 
-    private fun loadInitial() {
-        val cached = repository.readCache()
-        if (remoteUrl.isNotBlank() && cached != null) {
-            val parsed = runCatching { repository.parseFeed(cached) }
-            if (parsed.isSuccess) {
-                feed = parsed.getOrThrow()
+    private suspend fun loadInitial() {
+        if (remoteUrl.isNotBlank()) {
+            val cached = withContext(Dispatchers.IO) {
+                val raw = repository.readCache() ?: return@withContext null
+                runCatching { repository.parseFeed(raw) }.getOrNull()
+            }
+            if (cached != null) {
+                feed = cached
                 dataSource = DataSource.REMOTE_CACHE
                 fetchedAtMillis = prefs.getLong(KEY_FETCHED_AT, 0L)
                 return
             }
         }
-        runCatching { repository.loadFromAssets() }
+        val fromAssets = withContext(Dispatchers.IO) { runCatching { repository.loadFromAssets() } }
+        fromAssets
             .onSuccess {
                 feed = it
                 dataSource = DataSource.ASSET
@@ -133,31 +144,45 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetToAsset() {
-        repository.clearCache()
-        prefs.edit().remove(KEY_FETCHED_AT).apply()
-        runCatching { repository.loadFromAssets() }
-            .onSuccess {
-                feed = it
-                dataSource = DataSource.ASSET
-                fetchedAtMillis = 0L
-                message = "내장 데이터로 되돌렸습니다."
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                repository.clearCache()
+                runCatching { repository.loadFromAssets() }
             }
-            .onFailure { message = "내장 데이터를 읽지 못했습니다: ${it.message}" }
+            prefs.edit().remove(KEY_FETCHED_AT).apply()
+            result
+                .onSuccess {
+                    feed = it
+                    dataSource = DataSource.ASSET
+                    fetchedAtMillis = 0L
+                    message = "내장 데이터로 되돌렸습니다."
+                }
+                .onFailure { message = "내장 데이터를 읽지 못했습니다: ${it.message}" }
+        }
     }
 
     // ── 필터/목록 ──────────────────────────────────────────────────
 
-    val dateOptions: List<String>
-        get() = BroadcastFilters.availableDates(feed.items)
+    /** 날짜별 방영 건수. 피드가 바뀔 때만 다시 센다(예: 265일 × 1,687곳). */
+    private val dateCountsState = derivedStateOf { BroadcastFilters.countByDate(feed.items) }
+    val dateCounts: Map<String, Int> get() = dateCountsState.value
 
-    val broadcasterOptions: List<String>
-        get() = BroadcastFilters.availableBroadcasters(feed.items)
+    /** 날짜별 건수(최근 순). 화면·설정이 읽을 때마다 다시 만들지 않고 피드가 바뀔 때만 만든다. */
+    private val dateOptionsState = derivedStateOf { dateCountsState.value.keys.toList() }
+    val dateOptions: List<String> get() = dateOptionsState.value
 
-    val programOptions: List<String>
-        get() = BroadcastFilters.availablePrograms(feed.items)
+    private val broadcasterOptionsState = derivedStateOf { BroadcastFilters.availableBroadcasters(feed.items) }
+    val broadcasterOptions: List<String> get() = broadcasterOptionsState.value
 
-    val homeItems: List<BroadcastItem>
-        get() = BroadcastFilters.sortedForDisplay(
+    private val programOptionsState = derivedStateOf { BroadcastFilters.availablePrograms(feed.items) }
+    val programOptions: List<String> get() = programOptionsState.value
+
+    /**
+     * 홈 목록. 필터 조건(feed·날짜·방송사·프로그램)이 바뀔 때만 다시 계산하고,
+     * 같은 조건에서 재구성될 때는 캐시된 목록을 돌려준다(1,687곳 스크롤 끊김 방지).
+     */
+    private val homeItemsState = derivedStateOf {
+        BroadcastFilters.sortedForDisplay(
             BroadcastFilters.byProgram(
                 BroadcastFilters.byBroadcaster(
                     BroadcastFilters.byDate(feed.items, selectedDate),
@@ -166,9 +191,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 selectedProgram
             )
         )
+    }
+    val homeItems: List<BroadcastItem> get() = homeItemsState.value
 
-    val searchResults: List<BroadcastItem>
-        get() = BroadcastFilters.sortedForDisplay(
+    private val searchResultsState = derivedStateOf {
+        BroadcastFilters.sortedForDisplay(
             BroadcastFilters.byProgram(
                 BroadcastFilters.byBroadcaster(
                     BroadcastFilters.search(feed.items, query),
@@ -177,11 +204,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 selectedProgram
             )
         )
+    }
+    val searchResults: List<BroadcastItem> get() = searchResultsState.value
 
-    val favoriteItems: List<BroadcastItem>
-        get() = BroadcastFilters.sortedForDisplay(feed.items.filter { favorites.contains(it.id) })
+    private val favoriteItemsState = derivedStateOf {
+        BroadcastFilters.sortedForDisplay(feed.items.filter { favorites.contains(it.id) })
+    }
+    val favoriteItems: List<BroadcastItem> get() = favoriteItemsState.value
 
     val totalCount: Int get() = feed.items.size
+
+    /** 설정 화면용 방영일 요약: "2026-01-02 ~ 2026-12-18 · 265일" (없으면 "없음"). */
+    val dateRangeLabel: String
+        get() {
+            val options = dateOptions
+            if (options.isEmpty()) return "없음"
+            val latest = options.first()
+            val earliest = options.last()
+            return if (options.size == 1) latest else "$earliest ~ $latest · ${options.size}일"
+        }
 
     // ── 찜 ────────────────────────────────────────────────────────
 

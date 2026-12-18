@@ -1,5 +1,7 @@
 package com.tvmatjip.android.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,73 +17,68 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
+import com.tvmatjip.android.data.CalendarGrid
 import com.tvmatjip.android.ui.AppViewModel
 import com.tvmatjip.android.ui.components.BroadcastCard
+import com.tvmatjip.android.ui.components.DateCalendarSheet
 
-/** 홈: 날짜 칩 + 방송사 칩 + 방송 맛집 목록 */
+/** 홈: 날짜 선택 버튼(달력) + 방송사 칩 + 프로그램 칩 + 방송 맛집 목록 */
 @Composable
 fun HomeScreen(
     viewModel: AppViewModel,
     onOpen: (BroadcastItem) -> Unit
 ) {
     val items = viewModel.homeItems
-    val counts = BroadcastFilters.countByDate(viewModel.feed.items)
+    // 피드가 바뀔 때만 다시 세도록 ViewModel 에 캐시해 둔 날짜별 건수
+    val counts = viewModel.dateCounts
+    var showCalendar by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item {
-                FilterChip(
-                    selected = viewModel.selectedDate == null,
-                    onClick = { viewModel.selectedDate = null },
-                    label = { Text("전체") }
-                )
-            }
-            items(viewModel.dateOptions) { date ->
-                FilterChip(
-                    selected = viewModel.selectedDate == date,
-                    onClick = {
-                        viewModel.selectedDate = if (viewModel.selectedDate == date) null else date
-                    },
-                    label = {
-                        Text(
-                            BroadcastFilters.dateChipLabel(date) +
-                                (counts[date]?.let { " · $it" } ?: "")
-                        )
-                    }
-                )
-            }
-        }
+        // 상단 날짜 선택: 누르면 월간 달력이 열린다.
+        DateSelector(
+            selectedDate = viewModel.selectedDate,
+            counts = counts,
+            totalCount = viewModel.totalCount,
+            onClick = { showCalendar = true }
+        )
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item {
+            item(key = "b:all") {
                 FilterChip(
                     selected = viewModel.broadcaster == null,
                     onClick = { viewModel.broadcaster = null },
                     label = { Text("방송사 전체") }
                 )
             }
-            items(viewModel.broadcasterOptions) { name ->
+            items(viewModel.broadcasterOptions, key = { "b:$it" }) { name ->
                 FilterChip(
                     selected = viewModel.broadcaster == name,
                     onClick = {
@@ -97,14 +94,14 @@ fun HomeScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item {
+            item(key = "p:all") {
                 FilterChip(
                     selected = viewModel.selectedProgram == null,
                     onClick = { viewModel.selectedProgram = null },
                     label = { Text("프로그램 전체") }
                 )
             }
-            items(viewModel.programOptions) { program ->
+            items(viewModel.programOptions, key = { "p:$it" }) { program ->
                 FilterChip(
                     selected = viewModel.selectedProgram == program,
                     onClick = {
@@ -160,7 +157,7 @@ fun HomeScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(items, key = { it.id }) { item ->
+                items(items, key = { it.id }, contentType = { "broadcast-card" }) { item ->
                     BroadcastCard(
                         item = item,
                         isFavorite = viewModel.isFavorite(item.id),
@@ -169,6 +166,80 @@ fun HomeScreen(
                     )
                 }
             }
+        }
+    }
+
+    if (showCalendar) {
+        DateCalendarSheet(
+            selectedDate = viewModel.selectedDate,
+            counts = counts,
+            onSelectDate = { viewModel.selectedDate = it },
+            onDismiss = { showCalendar = false }
+        )
+    }
+}
+
+/** 상단 날짜 선택 버튼. 현재 선택된 날짜(또는 전체 날짜)와 건수를 보여주고 누르면 달력을 연다. */
+@Composable
+private fun DateSelector(
+    selectedDate: String?,
+    counts: Map<String, Int>,
+    totalCount: Int,
+    onClick: () -> Unit
+) {
+    val selected = selectedDate != null
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) colorScheme.primaryContainer.copy(alpha = 0.55f) else colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            if (selected) colorScheme.primary.copy(alpha = 0.45f) else colorScheme.outlineVariant
+        ),
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(colorScheme.primary.copy(alpha = 0.13f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.CalendarMonth,
+                    contentDescription = null,
+                    tint = colorScheme.primary,
+                    modifier = Modifier.size(21.dp)
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = CalendarGrid.selectorTitle(selectedDate, counts),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onSurface
+                )
+                Spacer(Modifier.height(1.dp))
+                Text(
+                    text = CalendarGrid.selectorSubtitle(selectedDate, counts, totalCount),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = "달력에서 날짜 선택",
+                tint = colorScheme.onSurfaceVariant
+            )
         }
     }
 }

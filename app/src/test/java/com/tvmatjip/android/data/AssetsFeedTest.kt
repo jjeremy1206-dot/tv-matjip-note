@@ -29,10 +29,10 @@ class AssetsFeedTest {
     }
 
     @Test
-    fun `내장 피드가 파싱되고 항목이 60곳 이상이다`() {
+    fun `내장 피드가 파싱되고 항목이 1,600곳 이상이다`() {
         val feed = loadFeed()
         assertEquals(1, feed.schemaVersion)
-        assertTrue("수집 항목이 60곳 미만: ${feed.items.size}", feed.items.size >= 60)
+        assertTrue("수집 항목이 1,600곳 미만: ${feed.items.size}", feed.items.size >= 1600)
         assertTrue("피드 갱신 시각이 비었다", feed.updatedAt.isNotBlank())
     }
 
@@ -62,27 +62,36 @@ class AssetsFeedTest {
         val ids = feed.items.map { it.id }
         assertEquals("id 중복: ${ids.size - ids.distinct().size}건", ids.size, ids.distinct().size)
 
-        val from = LocalDate.parse("2026-12-01")
-        val to = LocalDate.parse("2026-12-14")
+        val from = LocalDate.parse("2026-01-02")
+        val to = LocalDate.parse("2026-12-18")
         for (item in feed.items) {
             val date = BroadcastFilters.parseDate(item.airDate)!!
             assertTrue(
-                "${item.id} 방영일($date)이 수집 기간(2026-12-01~14) 밖이다",
+                "${item.id} 방영일($date)이 수집 기간(2026-01-02~12-18) 밖이다",
                 !date.isBefore(from) && !date.isAfter(to)
             )
         }
     }
 
     @Test
-    fun `12월 1일부터 14일까지 데이터가 있고 방영일이 12월이다`() {
+    fun `2026년 1월부터 12월까지 데이터가 있고 방영일이 12월 18일까지다`() {
         val feed = loadFeed()
         val dates = BroadcastFilters.availableDates(feed.items)
-        assertEquals("2026-12-14", dates.first())
-        assertEquals("2026-12-01", dates.last())
+        assertEquals("2026-12-18", dates.first())
+        assertEquals("2026-01-02", dates.last())
+        // 2026년 12개 달 모두 방영 데이터가 있다(달력에서 1월~12월 이동 가능).
+        val months = dates.map { it.substring(0, 7) }.distinct().sorted()
+        assertEquals(
+            listOf(
+                "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
+                "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"
+            ),
+            months
+        )
         // 방송이 확인되지 않은 12/6(일)만 빠져 있다.
-        assertEquals(13, dates.size)
+        assertTrue(!dates.contains("2026-12-06"))
         assertTrue(dates.contains("2026-12-11"))
-        assertTrue(dates.contains("2026-12-05"))
+        assertTrue(dates.contains("2026-01-02"))
     }
 
     @Test
@@ -115,6 +124,30 @@ class AssetsFeedTest {
         assertTrue("6시 내고향 누락: $programs", programs.contains("6시 내고향"))
         assertTrue("동네 한 바퀴 누락: $programs", programs.contains("동네 한 바퀴"))
         assertTrue("생활의 달인 누락: $programs", programs.contains("생활의 달인"))
+    }
+
+    @Test
+    fun `전체 데이터에서도 날짜별 건수와 날짜 필터 정렬이 맞다`() {
+        val feed = loadFeed()
+        val counts = BroadcastFilters.countByDate(feed.items)
+        // 모든 항목이 날짜별 건수에 한 번씩 잡힌다.
+        assertEquals(feed.items.size, counts.values.sum())
+        assertEquals(17, counts["2026-12-18"])
+        assertEquals(6, counts["2026-12-17"])
+        assertTrue(!counts.containsKey("2026-12-06"))
+        // 최근 날짜 순
+        val dates = counts.keys.toList()
+        assertEquals(dates.sortedDescending(), dates)
+
+        val dec18 = BroadcastFilters.sortedForDisplay(BroadcastFilters.byDate(feed.items, "2026-12-18"))
+        assertEquals(17, dec18.size)
+        assertTrue(dec18.all { it.airDate == "2026-12-18" })
+
+        val sorted = BroadcastFilters.sortedForDisplay(feed.items)
+        assertEquals(feed.items.size, sorted.size)
+        assertEquals("2026-12-18", sorted.first().airDate)
+        assertEquals("2026-01-02", sorted.last().airDate)
+        assertEquals(feed.items.size, BroadcastFilters.byDate(feed.items, null).size)
     }
 
     @Test

@@ -3,7 +3,7 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.2.1** (versionCode 3)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.3.0** (versionCode 4)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
 - 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
   **기본 원격 피드** `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json` 를 내장해
@@ -19,7 +19,7 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 | 저장소 | https://github.com/jjeremy1206-dot/tv-matjip-note (public) |
 | 피드(앱 기본값) | https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json |
 | Pages 설정 | `Deploy from a branch` → `gh-pages` /(root) |
-| 배포된 브랜치 | `gh-pages` — `broadcasts.json`(90곳) + `.nojekyll` |
+| 배포된 브랜치 | `gh-pages` — `broadcasts.json`(2026-12-18 기준 1,687곳) + `.nojekyll` |
 | 수집기 | `collector/fetch_broadcasts.py` — `collector/sources.json` 소스 + `collector/inbox/*.json` 병합 → 필수 항목·보관 기간(30일) 검증 → `public/broadcasts.json` 갱신 |
 
 **자동 업데이트 방식:** 피클(Pickle) 예약 작업이 매일 **21:15(KST)** 에
@@ -84,7 +84,11 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 ## 2. 화면과 기능
 
 ### 홈 — 날짜별 보기
-- 상단 날짜 칩: `전체`, `12.14 (월) · 7`, `12.13 (일) · 1`, … `12.01 (화) · 4` (칩의 숫자는 그 날짜의 수집 건수)
+- **상단 날짜 선택 버튼(v0.3.0)**: 달력 아이콘과 `전체 날짜` 또는 `2026-12-18 (금) · 17곳` 을 보여 주고, 누르면 **월간 달력 바텀시트**가 열립니다.
+  - `<` / `>` 로 데이터가 있는 달(2026년 1월~12월)을 이동
+  - 방영 데이터가 있는 날짜는 날짜 아래에 방영 건수 배지, 없는 날짜는 흐리게 비활성
+  - 날짜를 누르면 그 날짜로 바로 필터링되고 달력이 닫힘 / 하단 **전체 날짜 보기** 로 날짜 필터 해제
+  - 오늘 날짜는 테두리로 표시
 - **방송사 필터 칩**: `방송사 전체`, `SBS`, `KBS`, `MBC`, `MBN`, `코미디TV` — 데이터에 있는 방송사가 자동으로 모두 나옵니다.
 - **프로그램 필터 칩**: `프로그램 전체`, `생생정보`, `생방송 투데이`, `오늘N`, `6시 내고향`, `동네 한 바퀴`,
   `생활의 달인`, `전현무계획4`, `1박 2일`, `맛있는 녀석들` — 데이터에 있는 프로그램이 빠짐없이 나오고,
@@ -128,7 +132,7 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 ```
 tv-matjip-android/
 ├── app/src/main/
-│   ├── assets/broadcasts.json               # 방송 데이터(피드 스키마 v1, 90곳)
+│   ├── assets/broadcasts.json               # 방송 데이터(피드 스키마 v1, 1,687곳 · 오프라인 첫 화면용)
 │   ├── java/com/tvmatjip/android/
 │   │   ├── MainActivity.kt
 │   │   ├── data/BroadcastItem.kt            # @Serializable 모델(BroadcastItem, BroadcastFeed, blogUrl)
@@ -187,7 +191,7 @@ python3 collector/tests/test_fetch_broadcasts.py  # 수집기 테스트
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 16.7MB, versionCode 3 / versionName 0.2.1 |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 17.1MB, versionCode 4 / versionName 0.3.0 |
 | APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug, SHA-256 `6D:A2:3E:…:BB:B0`) 로 서명 확인(apksigner) |
 | 단위 테스트 | **37개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식·12/1~14 수록 범위·평일 2곳 이상, 날짜/방송사/프로그램/검색/정렬/칩 라벨, 블로그 검색 URL 인코딩, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응, 기본 피드 URL 형식 |
 | 수집기 테스트 | **6개 통과** — 소스 파싱, 인박스 병합, blogUrl 보존·비정상 값 제거, 만료 정리, 정렬, dry-run, 소스 실패 시 기존 데이터 보존 |

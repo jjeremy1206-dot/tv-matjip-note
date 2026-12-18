@@ -32,14 +32,22 @@ object BroadcastFilters {
         return "$monthDay ($weekday)"
     }
 
-    /** 날짜 선택 없이 보여줄 때의 정렬: 최근 방영일 → 방송사 → 프로그램 → 상호 */
-    fun sortedForDisplay(items: List<BroadcastItem>): List<BroadcastItem> =
-        items.sortedWith(
-            compareByDescending<BroadcastItem> { parseDate(it.airDate) ?: LocalDate.MIN }
-                .thenBy { it.broadcaster }
-                .thenBy { it.program }
-                .thenBy { it.restaurant }
-        )
+    /**
+     * 날짜 선택 없이 보여줄 때의 정렬: 최근 방영일 → 방송사 → 프로그램 → 상호.
+     * 1,600곳이 넘어도 빠르도록 비교할 때마다 날짜를 다시 파싱하지 않고 항목마다 한 번만 파싱한다.
+     */
+    fun sortedForDisplay(items: List<BroadcastItem>): List<BroadcastItem> {
+        if (items.size <= 1) return items
+        return items
+            .map { it to (parseDate(it.airDate) ?: LocalDate.MIN) }
+            .sortedWith(
+                compareByDescending<Pair<BroadcastItem, LocalDate>> { it.second }
+                    .thenBy { it.first.broadcaster }
+                    .thenBy { it.first.program }
+                    .thenBy { it.first.restaurant }
+            )
+            .map { it.first }
+    }
 
     /** 특정 날짜(YYYY-MM-DD)에 방영된 항목. dateIso 가 null 이면 전체. */
     fun byDate(items: List<BroadcastItem>, dateIso: String?): List<BroadcastItem> {
@@ -112,11 +120,17 @@ object BroadcastFilters {
         return ordered + rest
     }
 
-    /** 날짜별 건수. 예: {"2026-12-14": 7} */
+    /** 날짜별 건수(최근 날짜 순). 예: {"2026-12-14": 7} */
     fun countByDate(items: List<BroadcastItem>): Map<String, Int> {
-        val result = LinkedHashMap<String, Int>()
-        for (date in availableDates(items)) {
-            result[date] = byDate(items, date).size
+        // 날짜 수 × 전체 항목(예: 265일 × 1,687곳)의 이중 순회를 피하고 항목을 한 번만 센다.
+        val counts = HashMap<LocalDate, Int>(256)
+        for (item in items) {
+            val date = parseDate(item.airDate) ?: continue
+            counts[date] = (counts[date] ?: 0) + 1
+        }
+        val result = LinkedHashMap<String, Int>(counts.size)
+        for (date in counts.keys.sortedDescending()) {
+            result[toIso(date)] = counts.getValue(date)
         }
         return result
     }
