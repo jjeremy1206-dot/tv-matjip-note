@@ -44,6 +44,7 @@ import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
 import com.tvmatjip.android.data.CalendarGrid
 import com.tvmatjip.android.ui.AppViewModel
+import com.tvmatjip.android.ui.components.AdBanner
 import com.tvmatjip.android.ui.components.BroadcastCard
 import com.tvmatjip.android.ui.components.DateCalendarSheet
 
@@ -167,32 +168,39 @@ fun HomeScreen(
             )
         }
 
-        if (items.isEmpty()) {
-            EmptyState(
-                title = "이 날짜에는 아직 정보가 없어요",
-                body = BroadcastFilters.emptyMessage(
-                    viewModel.selectedDate,
-                    viewModel.broadcaster,
-                    viewModel.selectedProgram,
-                    viewModel.selectedRegion
-                ) +
-                    "\n방송이 없는 날이거나 수집 전일 수 있습니다. 지역·방송사·프로그램 칩을 '전체'로 바꿔 보세요."
-            )
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(items, key = { it.id }, contentType = { "broadcast-card" }) { item ->
-                    BroadcastCard(
-                        item = item,
-                        isFavorite = viewModel.isFavorite(item.id),
-                        onOpen = { onOpen(item) },
-                        onToggleFavorite = { viewModel.toggleFavorite(item.id) }
-                    )
+        // 목록/빈 화면은 배너 위의 남은 공간만 차지한다(weight(1f)) → 배너가 콘텐츠를 가리지 않는다.
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            if (items.isEmpty()) {
+                EmptyState(
+                    title = "이 날짜에는 아직 정보가 없어요",
+                    body = BroadcastFilters.emptyMessage(
+                        viewModel.selectedDate,
+                        viewModel.broadcaster,
+                        viewModel.selectedProgram,
+                        viewModel.selectedRegion
+                    ) +
+                        "\n방송이 없는 날이거나 수집 전일 수 있습니다. 지역·방송사·프로그램 칩을 '전체'로 바꿔 보세요."
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(items, key = { it.id }, contentType = { "broadcast-card" }) { item ->
+                        BroadcastCard(
+                            item = item,
+                            isFavorite = viewModel.isFavorite(item.id),
+                            onOpen = { onOpen(item) },
+                            onToggleFavorite = { viewModel.toggleFavorite(item.id) }
+                        )
+                    }
                 }
             }
         }
+
+        // 메인 화면 최하단 고정 AdMob 배너 (테스트 ID로 빌드되면 테스트 광고가 표시된다)
+        AdBanner()
     }
 
     if (showCalendar) {

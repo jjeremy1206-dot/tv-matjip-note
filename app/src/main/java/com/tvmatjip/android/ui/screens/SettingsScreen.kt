@@ -132,8 +132,10 @@ fun SettingsScreen(
 
         SettingsCard(title = "개인정보처리방침") {
             Text(
-                text = "TV맛집노트는 회원가입·로그인 없이 개인정보를 수집하지 않습니다. " +
-                    "찜·설정값은 기기에만 저장되고, 방송 맛집 목록(broadcasts.json)을 불러오는 통신만 합니다.",
+                text = "TV맛집노트는 회원가입·로그인 없이 이름·전화번호 같은 개인정보를 수집하지 않습니다. " +
+                    "찜·설정값은 기기에만 저장되고, 방송 맛집 목록(broadcasts.json)을 불러옵니다. " +
+                    "하단 배너 광고는 Google AdMob 이 게재하며, 광고 식별자(ADID)가 맞춤형 광고에 사용될 수 있습니다. " +
+                    "자세한 내용과 맞춤형 광고 거부 방법은 방침에서 확인하세요.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

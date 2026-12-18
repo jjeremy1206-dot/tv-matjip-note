@@ -1,9 +1,33 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+// ── AdMob ID ────────────────────────────────────────────────────────────────
+// 우선순위: local.properties (저장소에 올라가지 않음) → gradle.properties / -P → 환경변수 → Google 공식 테스트 ID
+// 실 ID는 local.properties 의 ADMOB_APP_ID · ADMOB_BANNER_ID 에만 넣으면 릴리스 빌드에 바로 반영된다.
+fun localProperty(name: String): String? = rootProject.file("local.properties")
+    .takeIf { it.exists() }
+    ?.let { file ->
+        Properties().apply { file.inputStream().use { load(it) } }.getProperty(name)?.trim()
+    }
+    ?.takeIf { it.isNotEmpty() }
+
+fun adMobId(name: String, testDefault: String): String =
+    localProperty(name)
+        ?: providers.gradleProperty(name).orNull?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv(name)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: testDefault
+
+// Google AdMob 공식 테스트 ID (실제 수익이 발생하지 않는 테스트 광고)
+val adMobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+val adMobTestBannerId = "ca-app-pub-3940256099942544/6300978111"
+val adMobAppId: String = adMobId("ADMOB_APP_ID", adMobTestAppId)
+val adMobBannerId: String = adMobId("ADMOB_BANNER_ID", adMobTestBannerId)
 
 // 로컬 디버그 키스토어. HOME/.android/debug.keystore 를 쓰고, 없으면 환경변수 경로를 본다.
 // (CI 나 다른 PC 에서는 ./gradlew 가 만들어 주는 기본 키를 그대로 쓴다.)
@@ -32,12 +56,17 @@ android {
         applicationId = "com.tvmatjip.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.4.0"
+        versionCode = 8
+        versionName = "0.5.0"
 
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        // AdMob: AndroidManifest 의 APPLICATION_ID 메타데이터와 BuildConfig 상수로 주입
+        manifestPlaceholders["admobAppId"] = adMobAppId
+        buildConfigField("String", "ADMOB_APP_ID", "\"$adMobAppId\"")
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$adMobBannerId\"")
     }
 
     buildTypes {
@@ -91,6 +120,9 @@ dependencies {
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Google AdMob (하단 배너 광고)
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

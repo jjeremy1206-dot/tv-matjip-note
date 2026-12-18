@@ -3,8 +3,9 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.4.0** (versionCode 7)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.5.0** (versionCode 8)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
+- Google AdMob 하단 배너 광고 (`play-services-ads 23.6.0`) — 실 ID 전까지는 Google 공식 테스트 ID
 - 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
   **기본 원격 피드** `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json` 를 내장해
   앱을 열면(그리고 새로고침 버튼을 누르면) 매일 갱신되는 데이터를 자동으로 받아옵니다.
@@ -130,8 +131,19 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
   - 성공: 원격 데이터로 교체 + 내부 저장소(`filesDir/broadcasts_remote.json`)에 캐시
   - 실패/오프라인/주소 없음: **내장 `assets/broadcasts.json` 으로 조용히 폴백**
 - 상단 앱바의 새로고침 버튼도 같은 동작
-- **개인정보처리방침 (v0.4.0)**: `개인정보처리방침` 카드의 **개인정보처리방침 보기** 버튼을 누르면 기본 브라우저로
+- **개인정보처리방침 (v0.5.0)**: `개인정보처리방침` 카드의 **개인정보처리방침 보기** 버튼을 누르면 기본 브라우저로
   https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html 이 열립니다. 방침 전문은 `public/privacy.html`(→ `gh-pages` 루트).
+  v0.5.0 에서 **Google AdMob 광고 게재, 광고 식별자(ADID), 맞춤형 광고 거부 방법** 고지를 추가했습니다(5번 섹션).
+
+### 하단 배너 광고 — Google AdMob (v0.5.0)
+- **위치**: 홈 화면(`HomeScreen`) 최하단, 하단 탭 바 바로 위. 목록·빈 화면은 `Modifier.weight(1f)` 로 배너 위 공간만 쓰므로 **콘텐츠를 가리지 않습니다**.
+- **구성**: `ui/components/AdBanner.kt`(AdView 320×50, 화면이 사라지면 `destroy()`) · `ads/AdsConfig.kt`(BuildConfig 값·형식 검사) · `AndroidManifest.xml`(`com.google.android.gms.ads.APPLICATION_ID` 메타데이터, `com.google.android.gms.permission.AD_ID`).
+- **ID 교체 방법** (릴리스 빌드에 바로 반영, 우선순위 순):
+  1. `local.properties` (저장소에 올라가지 않음 — 권장) 에 `ADMOB_APP_ID=ca-app-pub-…~…`, `ADMOB_BANNER_ID=ca-app-pub-…/…`
+  2. `gradle.properties` 또는 `-PADMOB_APP_ID=… -PADMOB_BANNER_ID=…`
+  3. 위가 모두 비어 있으면 **Google 공식 테스트 ID** 기본값: 앱 `ca-app-pub-3940256099942544~3347511713`, 배너 `ca-app-pub-3940256099942544/6300978111`
+- `./gradlew :app:generateDebugBuildConfig` 후 `app/build/generated/source/buildConfig/debug/com/tvmatjip/android/BuildConfig.java` 의 `ADMOB_APP_ID`/`ADMOB_BANNER_ID` 와 APK 매니페스트의 `com.google.android.gms.ads.APPLICATION_ID` 로 반영 여부를 확인할 수 있습니다.
+- Play Store 출시 자료는 `store/` 폴더에 정리했습니다(`store/store-listing-ko.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png`, 생성 스크립트 `store/make_store_graphics.py`).
 
 ### 앱 아이콘·브랜드 (v0.3.2)
 - 굵은 3D 로고(`downloads/tv-matjip-logo-bold-1.png`, 전면 코랄 오렌지 그라데이션 + 중앙 흰 TV·짙은 화면·큰 포크/숟가락)를 앱 아이콘으로 적용했습니다.
@@ -152,6 +164,7 @@ tv-matjip-android/
 │   ├── assets/broadcasts.json               # 방송 데이터(피드 스키마 v1, 1,687곳 · 오프라인 첫 화면용)
 │   ├── java/com/tvmatjip/android/
 │   │   ├── MainActivity.kt
+│   │   ├── ads/AdsConfig.kt                 # AdMob 앱·배너 ID, 테스트 ID 판별·형식 검사
 │   │   ├── data/BroadcastItem.kt            # @Serializable 모델(BroadcastItem, BroadcastFeed, blogUrl)
 │   │   ├── data/BroadcastFilters.kt         # 날짜·방송사·프로그램·지역(권역)·검색·정렬 (순수 로직, 테스트 대상)
 │   │   ├── data/BroadcastRepository.kt      # assets 로드, 원격 캐시, 폴백
@@ -159,11 +172,12 @@ tv-matjip-android/
 │   │   ├── ui/AppViewModel.kt               # 상태(피드·날짜/방송사/프로그램 필터·찜·원격URL·메시지)
 │   │   ├── ui/TvMatjipApp.kt                # Scaffold + 하단 탭 + 상세 시트
 │   │   ├── ui/screens/                      # Home / Search / Favorites / Settings
-│   │   ├── ui/components/                   # 카드, 배지, 상세 시트(블로그 버튼 포함)
+│   │   ├── ui/components/                   # 카드, 배지, 상세 시트(블로그 버튼 포함), AdBanner(AdMob 배너)
 │   │   └── util/Links.kt                    # 전화·지도·블로그 검색·클립보드
 │   └── res/                                 # 테마, 앱 아이콘(적응형 PNG: 그라데이션 배경 + 로고 전경, 레거시 mipmap PNG)
 ├── app/src/test/java/.../data/              # BroadcastFilters/AssetsFeed/RemoteFeedLoader 테스트
 ├── app/src/test/java/.../util/LinksTest.kt  # 네이버 블로그 검색 주소 생성 테스트
+├── app/src/test/java/.../ads/AdsConfigTest.kt # AdMob ID 형식·테스트 모드 테스트(5개)
 ├── collector/                               # 무료 자동 수집 파이프라인(GitHub Actions + Pages)
 │   ├── fetch_broadcasts.py                  # 스키마에 blogUrl 선택 필드 반영
 │   ├── sources.json
@@ -172,7 +186,8 @@ tv-matjip-android/
 │   ├── README.md
 │   └── tests/                               # 수집기 테스트 6개(네트워크 불필요)
 ├── public/broadcasts.json                   # Pages 로 배포되는 데이터 사본(앱 assets와 동일)
-├── public/privacy.html                      # 개인정보처리방침 페이지(Pages gh-pages 루트로 복사 배포)
+├── public/privacy.html                      # 개인정보처리방침 페이지(Pages gh-pages 루트로 복사 배포, v0.5.0 광고 고지 포함)
+├── store/                                   # Play Store 출시 자료 (store-listing-ko.md, icon-512.png, feature-graphic-1024x500.png, make_store_graphics.py)
 └── README.md
 ```
 
@@ -205,21 +220,24 @@ export ANDROID_HOME=/workspace/.toolchain/sdk
 python3 collector/tests/test_fetch_broadcasts.py  # 수집기 테스트
 ```
 
-이 저장소에서 확인한 결과(2026-12-18, v0.4.0):
+이 저장소에서 확인한 결과(2026-12-18, v0.5.0):
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 17.8MB, versionCode 7 / versionName 0.4.0 |
-| APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug, SHA-256 `6D:A2:3E:…:BB:B0`) 로 서명 확인(apksigner, APK Signature Scheme v2) |
-| 단위 테스트 | **54개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식, 날짜/방송사/프로그램/지역/검색/정렬/칩 라벨, 지역 권역 분류(시·도·전남광주·주소 폴백·기타), 지역 AND 조합, 전체 1,687곳 권역 분류, 달력 그리드(CalendarGrid 9개), 블로그 검색 URL·개인정보처리방침 URL, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응, 기본 피드 URL 형식 |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 22.0MB, versionCode 8 / versionName 0.5.0 (`--no-build-cache clean` 전체 빌드도 1분 37초에 통과) |
+| APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug) 로 서명 |
+| 단위 테스트 | **59개 통과 / 0 실패** (기존 54개 + `AdsConfigTest` 5개) |
+| AdMob 매니페스트 | APK 병합 매니페스트에서 `com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-3940256099942544~3347511713`(테스트 앱 ID), `com.google.android.gms.permission.AD_ID` 확인. `-PADMOB_*` 와 `local.properties` 로 넣은 ID가 `BuildConfig` 에 반영되는 것 확인 |
 | 수집기 테스트 | **6개 통과** — 소스 파싱, 인박스 병합, blogUrl 보존·비정상 값 제거, 만료 정리, 정렬, dry-run, 소스 실패 시 기존 데이터 보존 |
-| 개인정보처리방침 | `https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html` HTTP **200** 확인 (`gh-pages` 루트 `privacy.html`, `.nojekyll`·`broadcasts.json` 유지) |
+| 개인정보처리방침 | `https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html` HTTP **200** 확인, AdMob·ADID·맞춤형 광고 거부 고지 반영 (`main`·`gh-pages` 양쪽 커밋) |
 | 아이콘 | `mipmap-anydpi-v26/ic_launcher.xml` → `drawable/ic_launcher_background.png`(코랄 그라데이션) + `drawable/ic_launcher_foreground.png`(굵은 TV 전경, 폭 60.0dp × 58.2dp), 레거시 `mipmap-*/ic_launcher(.png/_round.png)`, `drawable-*/ic_brand_logo.png` 5밀도 포장 확인. TV 최대 반경 35.6dp < 원형 마스크 36dp |
-| 산출물 | `downloads/tv-matjip-note-v0.4.0.apk` (이전: `downloads/tv-matjip-note-v0.3.2.apk`) |
+| 스토어 그래픽 | `store/icon-512.png`(512×512, 252KB) · `store/feature-graphic-1024x500.png`(1024×500, 299KB) — 로고 테두리에서 맞춘 코랄 그라데이션 배경 + 3D TV 로고 + Noto Sans CJK KR 제목/부제 |
+| 산출물 | `downloads/tv-matjip-note-v0.5.0.apk` (이전: `downloads/tv-matjip-note-v0.4.0.apk`) |
 
-> 메모: 메모리 4GB 환경에서 Gradle 데몬이 OOM 으로 죽는 문제가 있어
-> `gradle.properties` 에 `-Xmx1024m`, `kotlin.compiler.execution.strategy=in-process`,
-> `org.gradle.workers.max=1` 을 두고 `--no-daemon` 으로 빌드합니다.
+> 메모: 메모리 4GB 환경에서 AdMob SDK 추가 후 `mergeExtDexDebug` 단계가 OS 메모리 부족으로 JVM 이 죽어,
+> `gradle.properties` 의 `org.gradle.jvmargs` 에 `-XX:ActiveProcessorCount=1 -XX:+UseSerialGC -XX:CICompilerCount=2 -Xss512k` 를 더해
+> 네이티브 메모리를 줄였습니다(`-Xmx1024m`, `kotlin.compiler.execution.strategy=in-process`, `org.gradle.workers.max=1`, `--no-daemon` 유지).
+> AdMob SDK 는 **23.6.0** — 24.x 이상은 Kotlin metadata 2.1+ 로 컴파일되어 이 프로젝트의 Kotlin 2.0.21 컴파일러가 읽지 못합니다.
 
 ---
 
