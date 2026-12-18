@@ -2,6 +2,7 @@ package com.tvmatjip.android.data
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -143,6 +144,91 @@ class BroadcastFiltersTest {
             "생방송 투데이"
         )
         assertEquals(listOf("4"), result.map { it.id })
+    }
+
+    @Test
+    fun `지역 필터는 권역별로 묶고 전체를 구분한다`() {
+        assertEquals(5, BroadcastFilters.byRegion(sample, "전체").size)
+        assertEquals(5, BroadcastFilters.byRegion(sample, null).size)
+        assertEquals(listOf("3", "4"), BroadcastFilters.byRegion(sample, "서울").map { it.id })
+        assertEquals(listOf("1", "2"), BroadcastFilters.byRegion(sample, "경기").map { it.id })
+        assertEquals(listOf("5"), BroadcastFilters.byRegion(sample, "강원").map { it.id })
+        assertEquals(0, BroadcastFilters.byRegion(sample, "제주").size)
+        assertEquals(listOf("서울", "경기", "강원"), BroadcastFilters.availableRegions(sample))
+    }
+
+    @Test
+    fun `지역 분류는 시도와 광역시 전남광주 변형을 처리한다`() {
+        fun group(region: String, address: String = "") =
+            BroadcastFilters.regionOf(item("r", "2026-12-14", "SBS", "생방송 투데이", "가게", region).copy(address = address))
+
+        assertEquals("서울", group("서울 종로구"))
+        assertEquals("인천", group("인천 강화군"))
+        assertEquals("경기", group("경기 화성시"))
+        assertEquals("강원", group("강원 속초시"))
+        assertEquals("충청", group("충북 청주시"))
+        assertEquals("충청", group("충남 천안시"))
+        assertEquals("충청", group("대전 유성구"))
+        assertEquals("충청", group("세종"))
+        assertEquals("전라", group("전북 전주시"))
+        assertEquals("전라", group("전남 순천시"))
+        assertEquals("전라", group("전남광주 목포시"))
+        assertEquals("전라", group("광주 광산구"))
+        assertEquals("경상", group("경북 경주시"))
+        assertEquals("경상", group("경남 창원시"))
+        assertEquals("경상", group("부산 해운대구"))
+        assertEquals("경상", group("대구 중구"))
+        assertEquals("경상", group("울산 남구"))
+        assertEquals("제주", group("제주 제주시"))
+        // region 이 비면 address 앞부분으로 분류한다
+        assertEquals("서울", group("", "서울특별시 성동구 왕십리로 1"))
+        assertEquals("전라", group("", "전남광주통합특별시 여수시 시청서1길 10"))
+        assertEquals("충청", group("", "충청남도 태안군 1"))
+        assertEquals("경상", group("", "경상북도 안동시 1"))
+        assertEquals("경기", group("", "화성특례시 서신면 1"))
+        assertNull(group("", "알 수 없는 곳"))
+    }
+
+    @Test
+    fun `지역 분류에 맞지 않는 항목은 기타로 모인다`() {
+        val withOther = sample + item("7", "2026-12-14", "SBS", "생방송 투데이", "외딴집", "어딘가")
+        assertEquals(
+            listOf("서울", "경기", "강원", BroadcastFilters.REGION_OTHER),
+            BroadcastFilters.availableRegions(withOther)
+        )
+        assertEquals(listOf("7"), BroadcastFilters.byRegion(withOther, BroadcastFilters.REGION_OTHER).map { it.id })
+        assertEquals(0, BroadcastFilters.byRegion(sample, BroadcastFilters.REGION_OTHER).size)
+    }
+
+    @Test
+    fun `날짜 방송사 프로그램 지역 필터를 모두 함께 적용한다`() {
+        val dateRegion = BroadcastFilters.byRegion(
+            BroadcastFilters.byDate(sample, "2026-12-12"),
+            "서울"
+        )
+        assertEquals(listOf("3"), dateRegion.map { it.id })
+        assertEquals(0, BroadcastFilters.byRegion(BroadcastFilters.byDate(sample, "2026-12-14"), "서울").size)
+
+        val all = BroadcastFilters.byRegion(
+            BroadcastFilters.byProgram(
+                BroadcastFilters.byBroadcaster(
+                    BroadcastFilters.byDate(sample, "2026-12-11"),
+                    "SBS"
+                ),
+                "생방송 투데이"
+            ),
+            "서울"
+        )
+        assertEquals(listOf("4"), all.map { it.id })
+        assertEquals(0, BroadcastFilters.byRegion(all, "경기").size)
+    }
+
+    @Test
+    fun `지역만 조건으로 비었을 때 안내 문구에 지역이 들어간다`() {
+        val dateAndRegion = BroadcastFilters.emptyMessage("2026-12-13", null, null, "서울")
+        assertTrue(dateAndRegion.contains("12.13 (일)"))
+        assertTrue(dateAndRegion.contains("서울"))
+        assertTrue(BroadcastFilters.emptyMessage(null, null, null, "제주").contains("제주"))
     }
 
     @Test

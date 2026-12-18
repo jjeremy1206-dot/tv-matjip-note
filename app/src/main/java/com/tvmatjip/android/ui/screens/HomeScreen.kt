@@ -47,7 +47,7 @@ import com.tvmatjip.android.ui.AppViewModel
 import com.tvmatjip.android.ui.components.BroadcastCard
 import com.tvmatjip.android.ui.components.DateCalendarSheet
 
-/** 홈: 날짜 선택 버튼(달력) + 방송사 칩 + 프로그램 칩 + 방송 맛집 목록 */
+/** 홈: 날짜 선택 버튼(달력) + 지역·방송사·프로그램 칩 + 방송 맛집 목록 */
 @Composable
 fun HomeScreen(
     viewModel: AppViewModel,
@@ -66,6 +66,31 @@ fun HomeScreen(
             totalCount = viewModel.totalCount,
             onClick = { showCalendar = true }
         )
+
+        // 지역 칩: 전국을 8개 권역(서울·인천·경기·강원·충청·전라·경상·제주)으로 묶어 거른다.
+        // 날짜·방송사·프로그램 필터와 AND 로 함께 걸린다.
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item(key = "r:all") {
+                FilterChip(
+                    selected = viewModel.selectedRegion == null,
+                    onClick = { viewModel.selectedRegion = null },
+                    label = { Text("전체") }
+                )
+            }
+            items(viewModel.regionOptions, key = { "r:$it" }) { region ->
+                FilterChip(
+                    selected = viewModel.selectedRegion == region,
+                    onClick = {
+                        viewModel.selectedRegion =
+                            if (viewModel.selectedRegion == region) null else region
+                    },
+                    label = { Text(region) }
+                )
+            }
+        }
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -148,9 +173,10 @@ fun HomeScreen(
                 body = BroadcastFilters.emptyMessage(
                     viewModel.selectedDate,
                     viewModel.broadcaster,
-                    viewModel.selectedProgram
+                    viewModel.selectedProgram,
+                    viewModel.selectedRegion
                 ) +
-                    "\n방송이 없는 날이거나 수집 전일 수 있습니다. 방송사·프로그램 칩을 '전체'로 바꿔 보세요."
+                    "\n방송이 없는 날이거나 수집 전일 수 있습니다. 지역·방송사·프로그램 칩을 '전체'로 바꿔 보세요."
             )
         } else {
             LazyColumn(

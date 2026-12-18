@@ -28,12 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tvmatjip.android.BuildConfig
 import com.tvmatjip.android.R
 import com.tvmatjip.android.ui.AppViewModel
+import com.tvmatjip.android.util.Links
 
 /** 설정: 데이터 출처/갱신 시각 확인, 원격 JSON 피드 주소 관리 */
 @Composable
@@ -42,6 +44,7 @@ fun SettingsScreen(
     onMessage: (String) -> Unit
 ) {
     var url by remember(viewModel.remoteUrl) { mutableStateOf(viewModel.remoteUrl) }
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -125,6 +128,26 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        SettingsCard(title = "개인정보처리방침") {
+            Text(
+                text = "TV맛집노트는 회원가입·로그인 없이 개인정보를 수집하지 않습니다. " +
+                    "찜·설정값은 기기에만 저장되고, 방송 맛집 목록(broadcasts.json)을 불러오는 통신만 합니다.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = {
+                    if (!Links.openPrivacyPolicy(context)) {
+                        onMessage("브라우저를 열지 못했습니다.")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("개인정보처리방침 보기")
+            }
         }
 
         SettingsCard(title = "정보 원칙") {

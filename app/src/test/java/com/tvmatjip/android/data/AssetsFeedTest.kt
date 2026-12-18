@@ -151,6 +151,17 @@ class AssetsFeedTest {
     }
 
     @Test
+    fun `전체 항목이 8개 지역 권역 중 하나로 빠짐없이 분류된다`() {
+        val feed = loadFeed()
+        val regions = BroadcastFilters.availableRegions(feed.items)
+        assertEquals(BroadcastFilters.REGION_ORDER, regions)
+        val regionTotal = BroadcastFilters.REGION_ORDER.sumOf { BroadcastFilters.byRegion(feed.items, it).size }
+        assertEquals("권역별 합이 전체 건수와 다르다", feed.items.size, regionTotal)
+        assertEquals(0, BroadcastFilters.byRegion(feed.items, BroadcastFilters.REGION_OTHER).size)
+        assertTrue(BroadcastFilters.REGION_ORDER.all { BroadcastFilters.byRegion(feed.items, it).isNotEmpty() })
+    }
+
+    @Test
     fun `깨진 JSON 은 예외로 끝나 폴백할 수 있다`() {
         try {
             json.decodeFromString(BroadcastFeed.serializer(), "{ this is not json }")

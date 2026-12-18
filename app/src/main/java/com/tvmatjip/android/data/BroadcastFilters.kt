@@ -67,6 +67,68 @@ object BroadcastFilters {
         return items.filter { it.program.equals(program, ignoreCase = true) }
     }
 
+    /**
+     * 지역 필터 칩 순서. 시·도를 8개 권역으로 묶는다.
+     * 예: 대전·세종·충북·충남 → 충청, 광주·전북·전남(전남광주 포함) → 전라,
+     * 부산·울산·대구·경북·경남 → 경상.
+     */
+    val REGION_ORDER: List<String> = listOf("서울", "인천", "경기", "강원", "충청", "전라", "경상", "제주")
+
+    /** 위 8개 권역 어디에도 속하지 않는 지역 표기(데이터에 있을 때만 칩으로 보인다). */
+    const val REGION_OTHER = "기타"
+
+    /**
+     * 항목의 지역을 8개 권역 중 하나로 분류한다.
+     * `region`("서울 종로구", "전남광주 목포시" 등)을 먼저 보고, 비어 있으면 `address` 앞부분을 본다.
+     * 어디에도 맞지 않으면 null(→ 기타).
+     */
+    fun regionOf(item: BroadcastItem): String? =
+        regionOfText(item.region) ?: regionOfText(item.address)
+
+    /** 지역 표기 문자열을 권역으로. 시·도 이름이 맨 앞에 오는지로 판단한다. */
+    fun regionOfText(text: String): String? {
+        val t = text.trim()
+        if (t.isEmpty()) return null
+        return when {
+            t.startsWith("서울") -> "서울"
+            t.startsWith("인천") -> "인천"
+            // 화성특례시는 경기도 화성시의 새 명칭(주소에만 시·도 접두어 없이 쓰임)
+            t.startsWith("경기") || t.startsWith("화성특례") -> "경기"
+            t.startsWith("강원") -> "강원"
+            t.startsWith("충북") || t.startsWith("충남") || t.startsWith("충청") ||
+                t.startsWith("대전") || t.startsWith("세종") -> "충청"
+            // 전남광주통합특별시·전남광주·전라북도·전북특별자치도 포함
+            t.startsWith("전북") || t.startsWith("전남") || t.startsWith("전라") ||
+                t.startsWith("광주") -> "전라"
+            t.startsWith("경북") || t.startsWith("경남") || t.startsWith("경상") ||
+                t.startsWith("대구") || t.startsWith("부산") || t.startsWith("울산") -> "경상"
+            t.startsWith("제주") || t.startsWith("서귀포") -> "제주"
+            else -> null
+        }
+    }
+
+    /**
+     * 지역 필터. null·"전체" 면 전체. 권역 이름("서울", "경상" 등)과 `기타`를 받는다.
+     * 날짜·방송사·프로그램 필터와 함수를 겹쳐 쓰면 AND 조합이 된다.
+     */
+    fun byRegion(items: List<BroadcastItem>, region: String?): List<BroadcastItem> {
+        if (region.isNullOrBlank() || region == "전체") return items
+        if (region == REGION_OTHER) return items.filter { regionOf(it) == null }
+        return items.filter { regionOf(it) == region }
+    }
+
+    /** 데이터에 있는 권역 목록(서울·인천·경기·강원·충청·전라·경상·제주 순). 분류 안 되는 항목이 있으면 끝에 기타. */
+    fun availableRegions(items: List<BroadcastItem>): List<String> {
+        val found = HashSet<String>()
+        var hasOther = false
+        for (item in items) {
+            val region = regionOf(item)
+            if (region == null) hasOther = true else found.add(region)
+        }
+        val ordered = REGION_ORDER.filter { it in found }
+        return if (hasOther) ordered + REGION_OTHER else ordered
+    }
+
     /** 칩에 보여 줄 짧은 프로그램 이름. 예: "2TV 생생정보" → "생생정보" */
     fun programShortName(program: String): String = when {
         program.startsWith("2TV ") -> program.removePrefix("2TV ")
@@ -136,15 +198,24 @@ object BroadcastFilters {
     }
 
     /** 검색/필터 결과가 비었을 때 보여줄 안내 문구를 정한다. */
-    fun emptyMessage(dateIso: String?, broadcaster: String?, program: String? = null): String {
+    fun emptyMessage(
+        dateIso: String?,
+        broadcaster: String?,
+        program: String? = null,
+        region: String? = null
+    ): String {
         val dateLabel = dateIso?.let { dateChipLabel(it) }
         val programLabel = program?.takeIf { it.isNotBlank() && it != "전체" }
+        val regionLabel = region?.takeIf { it.isNotBlank() && it != "전체" }
         return when {
             dateLabel != null && programLabel != null ->
                 "$dateLabel 에 $programLabel 방영분으로 수집된 맛집이 없습니다."
+            dateLabel != null && regionLabel != null ->
+                "$dateLabel 에 $regionLabel 지역 방영분으로 수집된 맛집이 없습니다."
             dateLabel != null && broadcaster != null && broadcaster != "전체" ->
                 "$dateLabel 에 $broadcaster 방송으로 수집된 맛집이 없습니다."
             dateLabel != null -> "$dateLabel 에는 아직 수집된 방송 맛집이 없습니다."
+            regionLabel != null -> "$regionLabel 지역으로 수집된 방송 맛집이 없습니다."
             else -> "조건에 맞는 방송 맛집이 없습니다."
         }
     }

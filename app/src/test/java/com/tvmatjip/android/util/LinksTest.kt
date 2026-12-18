@@ -42,4 +42,13 @@ class LinksTest {
     fun `지역이 비면 상호와 프로그램만 검색어가 된다`() {
         assertEquals("성수족발 동네 한 바퀴", Links.blogSearchQuery(item.copy(region = "")))
     }
+
+    @Test
+    fun `개인정보처리방침 주소는 GitHub Pages 의 privacy_html 이다`() {
+        assertEquals(
+            "https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html",
+            Links.PRIVACY_POLICY_URL
+        )
+        assertTrue(Links.PRIVACY_POLICY_URL.startsWith("https://"))
+    }
 }

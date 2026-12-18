@@ -3,7 +3,7 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.3.2** (versionCode 6)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.4.0** (versionCode 7)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
 - 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
   **기본 원격 피드** `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json` 를 내장해
@@ -18,8 +18,9 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 | --- | --- |
 | 저장소 | https://github.com/jjeremy1206-dot/tv-matjip-note (public) |
 | 피드(앱 기본값) | https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json |
+| 개인정보처리방침 | https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html (`public/privacy.html` → `gh-pages` 루트) |
 | Pages 설정 | `Deploy from a branch` → `gh-pages` /(root) |
-| 배포된 브랜치 | `gh-pages` — `broadcasts.json`(2026-12-18 기준 1,687곳) + `.nojekyll` |
+| 배포된 브랜치 | `gh-pages` — `broadcasts.json`(2026-12-18 기준 1,687곳) + `.nojekyll` + `privacy.html` |
 | 수집기 | `collector/fetch_broadcasts.py` — `collector/sources.json` 소스 + `collector/inbox/*.json` 병합 → 필수 항목·보관 기간(30일) 검증 → `public/broadcasts.json` 갱신 |
 
 **자동 업데이트 방식:** 피클(Pickle) 예약 작업이 매일 **21:15(KST)** 에
@@ -89,10 +90,15 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
   - 방영 데이터가 있는 날짜는 날짜 아래에 방영 건수 배지, 없는 날짜는 흐리게 비활성
   - 날짜를 누르면 그 날짜로 바로 필터링되고 달력이 닫힘 / 하단 **전체 날짜 보기** 로 날짜 필터 해제
   - 오늘 날짜는 테두리로 표시
+- **지역 필터 칩 (v0.4.0)**: `전체`, `서울`, `인천`, `경기`, `강원`, `충청`, `전라`, `경상`, `제주`
+  - `region`("서울 종로구", "전남광주 목포시" 등)을 먼저 보고, 비어 있으면 `address` 앞부분으로 8개 권역을 판단합니다.
+    (대전·세종·충북·충남 → 충청 / 광주·전북·전남·전남광주 → 전라 / 부산·울산·대구·경북·경남 → 경상)
+  - 2026-12-18 데이터 1,687곳 분포: 서울 514 · 경기 359 · 경상 241 · 충청 173 · 전라 163 · 인천 113 · 강원 103 · 제주 21 (분류 안 되는 항목이 생기면 `기타` 칩이 데이터에 있을 때만 추가됨)
+  - 날짜·방송사·프로그램 필터와 **AND** 로 함께 걸러지고, 결과는 `derivedStateOf` 로 캐시해 1,687곳에서도 다시 계산이 필터 변경 시에만 일어납니다.
 - **방송사 필터 칩**: `방송사 전체`, `SBS`, `KBS`, `MBC`, `MBN`, `코미디TV` — 데이터에 있는 방송사가 자동으로 모두 나옵니다.
 - **프로그램 필터 칩**: `프로그램 전체`, `생생정보`, `생방송 투데이`, `오늘N`, `6시 내고향`, `동네 한 바퀴`,
   `생활의 달인`, `전현무계획4`, `1박 2일`, `맛있는 녀석들` — 데이터에 있는 프로그램이 빠짐없이 나오고,
-  날짜·방송사와 동시에 걸러집니다.
+  날짜·방송사·지역과 동시에 걸러집니다.
 - 카드: 방송사 배지, 프로그램·회차, 방영일, 가게 이름, 지역·코너, 대표 메뉴, 방송 요약, 찜(별) 버튼
 - 상단에 `수집 건수 · 데이터 출처 · 마지막 갱신 시각` 표시
 
@@ -110,7 +116,7 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 - 방송 소개, **출처 링크 열기**, 정보 확인일
 
 ### 검색 탭
-- 가게명·지역·메뉴·프로그램·코너·주소를 한 번에 검색 (대소문자 무시) + 방송사·프로그램 필터 동시 적용
+- 가게명·지역·메뉴·프로그램·코너·주소를 한 번에 검색 (대소문자 무시) + 방송사·프로그램·지역 필터 동시 적용
 - 예: `성수`, `족발`, `오늘N`, `원주`
 
 ### 찜 탭
@@ -124,6 +130,8 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
   - 성공: 원격 데이터로 교체 + 내부 저장소(`filesDir/broadcasts_remote.json`)에 캐시
   - 실패/오프라인/주소 없음: **내장 `assets/broadcasts.json` 으로 조용히 폴백**
 - 상단 앱바의 새로고침 버튼도 같은 동작
+- **개인정보처리방침 (v0.4.0)**: `개인정보처리방침` 카드의 **개인정보처리방침 보기** 버튼을 누르면 기본 브라우저로
+  https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html 이 열립니다. 방침 전문은 `public/privacy.html`(→ `gh-pages` 루트).
 
 ### 앱 아이콘·브랜드 (v0.3.2)
 - 굵은 3D 로고(`downloads/tv-matjip-logo-bold-1.png`, 전면 코랄 오렌지 그라데이션 + 중앙 흰 TV·짙은 화면·큰 포크/숟가락)를 앱 아이콘으로 적용했습니다.
@@ -145,7 +153,7 @@ tv-matjip-android/
 │   ├── java/com/tvmatjip/android/
 │   │   ├── MainActivity.kt
 │   │   ├── data/BroadcastItem.kt            # @Serializable 모델(BroadcastItem, BroadcastFeed, blogUrl)
-│   │   ├── data/BroadcastFilters.kt         # 날짜·방송사·프로그램·검색·정렬 (순수 로직, 테스트 대상)
+│   │   ├── data/BroadcastFilters.kt         # 날짜·방송사·프로그램·지역(권역)·검색·정렬 (순수 로직, 테스트 대상)
 │   │   ├── data/BroadcastRepository.kt      # assets 로드, 원격 캐시, 폴백
 │   │   ├── data/RemoteFeedLoader.kt         # 원격 HTTP 다운로드(Context 무관, 테스트 대상)
 │   │   ├── ui/AppViewModel.kt               # 상태(피드·날짜/방송사/프로그램 필터·찜·원격URL·메시지)
@@ -164,6 +172,7 @@ tv-matjip-android/
 │   ├── README.md
 │   └── tests/                               # 수집기 테스트 6개(네트워크 불필요)
 ├── public/broadcasts.json                   # Pages 로 배포되는 데이터 사본(앱 assets와 동일)
+├── public/privacy.html                      # 개인정보처리방침 페이지(Pages gh-pages 루트로 복사 배포)
 └── README.md
 ```
 
@@ -196,16 +205,17 @@ export ANDROID_HOME=/workspace/.toolchain/sdk
 python3 collector/tests/test_fetch_broadcasts.py  # 수집기 테스트
 ```
 
-이 저장소에서 확인한 결과(2026-12-18, v0.3.2):
+이 저장소에서 확인한 결과(2026-12-18, v0.4.0):
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 17.7MB, versionCode 6 / versionName 0.3.2 |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 17.8MB, versionCode 7 / versionName 0.4.0 |
 | APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug, SHA-256 `6D:A2:3E:…:BB:B0`) 로 서명 확인(apksigner, APK Signature Scheme v2) |
-| 단위 테스트 | **47개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식, 날짜/방송사/프로그램/검색/정렬/칩 라벨, 달력 그리드(CalendarGrid 9개), 블로그 검색 URL 인코딩, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응, 기본 피드 URL 형식 |
+| 단위 테스트 | **54개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식, 날짜/방송사/프로그램/지역/검색/정렬/칩 라벨, 지역 권역 분류(시·도·전남광주·주소 폴백·기타), 지역 AND 조합, 전체 1,687곳 권역 분류, 달력 그리드(CalendarGrid 9개), 블로그 검색 URL·개인정보처리방침 URL, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응, 기본 피드 URL 형식 |
 | 수집기 테스트 | **6개 통과** — 소스 파싱, 인박스 병합, blogUrl 보존·비정상 값 제거, 만료 정리, 정렬, dry-run, 소스 실패 시 기존 데이터 보존 |
+| 개인정보처리방침 | `https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html` HTTP **200** 확인 (`gh-pages` 루트 `privacy.html`, `.nojekyll`·`broadcasts.json` 유지) |
 | 아이콘 | `mipmap-anydpi-v26/ic_launcher.xml` → `drawable/ic_launcher_background.png`(코랄 그라데이션) + `drawable/ic_launcher_foreground.png`(굵은 TV 전경, 폭 60.0dp × 58.2dp), 레거시 `mipmap-*/ic_launcher(.png/_round.png)`, `drawable-*/ic_brand_logo.png` 5밀도 포장 확인. TV 최대 반경 35.6dp < 원형 마스크 36dp |
-| 산출물 | `downloads/tv-matjip-note-v0.3.2.apk` (이전: `downloads/tv-matjip-note-v0.3.1.apk`) |
+| 산출물 | `downloads/tv-matjip-note-v0.4.0.apk` (이전: `downloads/tv-matjip-note-v0.3.2.apk`) |
 
 > 메모: 메모리 4GB 환경에서 Gradle 데몬이 OOM 으로 죽는 문제가 있어
 > `gradle.properties` 에 `-Xmx1024m`, `kotlin.compiler.execution.strategy=in-process`,

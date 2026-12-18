@@ -14,6 +14,9 @@ object Links {
 
     private const val APP_NAME = "com.tvmatjip.android"
 
+    /** GitHub Pages 에 배포한 개인정보처리방침 주소. */
+    const val PRIVACY_POLICY_URL = "https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html"
+
     fun searchQuery(item: BroadcastItem): String =
         listOf(item.restaurant, item.address.ifBlank { item.region })
             .filter { it.isNotBlank() }
@@ -28,6 +31,9 @@ object Links {
             true
         }.getOrDefault(false)
     }
+
+    /** 설정의 '개인정보처리방침 보기' — 기본 브라우저로 방침 페이지를 연다. */
+    fun openPrivacyPolicy(context: Context): Boolean = openUrl(context, PRIVACY_POLICY_URL)
 
     /** 전화 앱을 연다(발신은 사용자가 누른다). */
     fun dial(context: Context, phone: String): Boolean {

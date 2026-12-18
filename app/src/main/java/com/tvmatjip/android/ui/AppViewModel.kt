@@ -53,6 +53,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** 선택한 프로그램. null 이면 전체. */
     var selectedProgram by mutableStateOf<String?>(null)
 
+    /** 선택한 지역 권역("서울", "경상" 등). null 이면 전체. */
+    var selectedRegion by mutableStateOf<String?>(null)
+
     var query by mutableStateOf("")
 
     var favorites by mutableStateOf(prefs.getStringSet(KEY_FAVORITES, emptySet())?.toSet() ?: emptySet())
@@ -122,6 +125,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     selectedProgram = selectedProgram?.takeIf { name ->
                         fetched.items.any { it.program.equals(name, ignoreCase = true) }
                     }
+                    selectedRegion = selectedRegion?.takeIf { label ->
+                        BroadcastFilters.availableRegions(fetched.items).contains(label)
+                    }
                     message = "최신 방송 데이터 ${fetched.items.size}곳을 받았습니다.".takeIf { showResultMessage }
                 }
                 .onFailure { error ->
@@ -177,18 +183,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val programOptionsState = derivedStateOf { BroadcastFilters.availablePrograms(feed.items) }
     val programOptions: List<String> get() = programOptionsState.value
 
+    private val regionOptionsState = derivedStateOf { BroadcastFilters.availableRegions(feed.items) }
+    val regionOptions: List<String> get() = regionOptionsState.value
+
     /**
-     * 홈 목록. 필터 조건(feed·날짜·방송사·프로그램)이 바뀔 때만 다시 계산하고,
+     * 홈 목록. 필터 조건(feed·날짜·방송사·프로그램·지역)이 바뀔 때만 다시 계산하고,
      * 같은 조건에서 재구성될 때는 캐시된 목록을 돌려준다(1,687곳 스크롤 끊김 방지).
+     * 모든 필터는 AND 로 함께 걸린다.
      */
     private val homeItemsState = derivedStateOf {
         BroadcastFilters.sortedForDisplay(
-            BroadcastFilters.byProgram(
-                BroadcastFilters.byBroadcaster(
-                    BroadcastFilters.byDate(feed.items, selectedDate),
-                    broadcaster
+            BroadcastFilters.byRegion(
+                BroadcastFilters.byProgram(
+                    BroadcastFilters.byBroadcaster(
+                        BroadcastFilters.byDate(feed.items, selectedDate),
+                        broadcaster
+                    ),
+                    selectedProgram
                 ),
-                selectedProgram
+                selectedRegion
             )
         )
     }
@@ -196,12 +209,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val searchResultsState = derivedStateOf {
         BroadcastFilters.sortedForDisplay(
-            BroadcastFilters.byProgram(
-                BroadcastFilters.byBroadcaster(
-                    BroadcastFilters.search(feed.items, query),
-                    broadcaster
+            BroadcastFilters.byRegion(
+                BroadcastFilters.byProgram(
+                    BroadcastFilters.byBroadcaster(
+                        BroadcastFilters.search(feed.items, query),
+                        broadcaster
+                    ),
+                    selectedProgram
                 ),
-                selectedProgram
+                selectedRegion
             )
         )
     }
