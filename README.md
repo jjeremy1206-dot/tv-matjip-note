@@ -3,7 +3,7 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.3.0** (versionCode 4)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.3.1** (versionCode 5)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
 - 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
   **기본 원격 피드** `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json` 를 내장해
@@ -125,6 +125,13 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
   - 실패/오프라인/주소 없음: **내장 `assets/broadcasts.json` 으로 조용히 폴백**
 - 상단 앱바의 새로고침 버튼도 같은 동작
 
+### 앱 아이콘·브랜드 (v0.3.1)
+- 새 3D 로고(`downloads/tv-matjip-logo-1.png`, 코랄 오렌지 그라데이션 타일 + 흰 TV·핀 마크)를 앱 아이콘으로 적용했습니다.
+- **적응형 아이콘(API 26+)** `mipmap-anydpi-v26/ic_launcher(.xml/_round)`: `drawable-*/ic_launcher_background.png`(타일 그라데이션을 2차 다항식 모델로 타일 밖까지 이어 붙인 108dp 전면 배경) + `drawable-*/ic_launcher_foreground.png`(TV+핀 510px 크롭, 가장자리 페더링한 108dp 전경).
+  - 로고(TV+핀, 여백 포함)의 대각선이 **64dp** 로 지름 66dp safe zone 안에 들어가고, 나머지 108dp 캔버스는 코랄 그라데이션이 꽉 채웁니다(흰 여백 없음).
+- **레거시 아이콘** `mipmap-*/ic_launcher.png`·`ic_launcher_round.png`(48/72/96/144/192px, 투명 라운드·원형 실루엣)도 새 로고로 교체했습니다.
+- 앱 상단 앱바와 설정 탭 '정보 원칙' 카드에 `drawable-*/ic_brand_logo.png` 로고를 함께 표시합니다.
+
 ---
 
 ## 3. 코드 구조
@@ -144,7 +151,7 @@ tv-matjip-android/
 │   │   ├── ui/screens/                      # Home / Search / Favorites / Settings
 │   │   ├── ui/components/                   # 카드, 배지, 상세 시트(블로그 버튼 포함)
 │   │   └── util/Links.kt                    # 전화·지도·블로그 검색·클립보드
-│   └── res/                                 # 테마, 런처 아이콘(벡터 어댑티브)
+│   └── res/                                 # 테마, 앱 아이콘(적응형 PNG: 그라데이션 배경 + 로고 전경, 레거시 mipmap PNG)
 ├── app/src/test/java/.../data/              # BroadcastFilters/AssetsFeed/RemoteFeedLoader 테스트
 ├── app/src/test/java/.../util/LinksTest.kt  # 네이버 블로그 검색 주소 생성 테스트
 ├── collector/                               # 무료 자동 수집 파이프라인(GitHub Actions + Pages)
@@ -187,15 +194,16 @@ export ANDROID_HOME=/workspace/.toolchain/sdk
 python3 collector/tests/test_fetch_broadcasts.py  # 수집기 테스트
 ```
 
-이 저장소에서 확인한 결과(2026-12-14):
+이 저장소에서 확인한 결과(2026-12-18, v0.3.1):
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 17.1MB, versionCode 4 / versionName 0.3.0 |
-| APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug, SHA-256 `6D:A2:3E:…:BB:B0`) 로 서명 확인(apksigner) |
-| 단위 테스트 | **37개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식·12/1~14 수록 범위·평일 2곳 이상, 날짜/방송사/프로그램/검색/정렬/칩 라벨, 블로그 검색 URL 인코딩, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응, 기본 피드 URL 형식 |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 17.7MB, versionCode 5 / versionName 0.3.1 |
+| APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug, SHA-256 `6D:A2:3E:…:BB:B0`) 로 서명 확인(apksigner, APK Signature Scheme v2) |
+| 단위 테스트 | **47개 통과 / 0 실패** — 내장 JSON 파싱·필수 필드·blogUrl 형식, 날짜/방송사/프로그램/검색/정렬/칩 라벨, 달력 그리드(CalendarGrid 9개), 블로그 검색 URL 인코딩, 원격 HTTP(200·404·깨진 JSON·연결 실패), 원격 스키마 확장 대응, 기본 피드 URL 형식 |
 | 수집기 테스트 | **6개 통과** — 소스 파싱, 인박스 병합, blogUrl 보존·비정상 값 제거, 만료 정리, 정렬, dry-run, 소스 실패 시 기존 데이터 보존 |
-| 산출물 | `downloads/tv-matjip-android-debug.apk`, `downloads/tv-matjip-android.zip` |
+| 아이콘 | `mipmap-anydpi-v26/ic_launcher.xml` → `drawable/ic_launcher_background.png`(그라데이션) + `drawable/ic_launcher_foreground.png`(TV+핀), 레거시 `mipmap-*/ic_launcher(.png/_round.png)` 5밀도 포장 확인. 로고 대각선 64dp ≤ safe zone 66dp |
+| 산출물 | `downloads/tv-matjip-note-v0.3.1.apk` (이전: `downloads/tv-matjip-note-v0.3.0.apk`) |
 
 > 메모: 메모리 4GB 환경에서 Gradle 데몬이 OOM 으로 죽는 문제가 있어
 > `gradle.properties` 에 `-Xmx1024m`, `kotlin.compiler.execution.strategy=in-process`,
