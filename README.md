@@ -3,8 +3,9 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.5.0** (versionCode 8)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.6.0** (versionCode 9)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
+- **지도 탭(v0.6.0)**: 앱에 내장한 **Leaflet 1.9.4 + MarkerCluster 1.5.3** + OpenStreetMap 타일을 `WebView` 로 띄워 전국 방송 맛집을 마커·클러스터로 표시(API 키·유료 결제 없음). `broadcasts.json` 의 위경도(`lat`·`lng`)를 사용합니다.
 - Google AdMob 하단 배너 광고 (`play-services-ads 23.6.0`) — 실 ID 전까지는 Google 공식 테스트 ID
 - 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
   **기본 원격 피드** `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json` 를 내장해
@@ -21,7 +22,8 @@ TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바�
 | 피드(앱 기본값) | https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json |
 | 개인정보처리방침 | https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html (`public/privacy.html` → `gh-pages` 루트) |
 | Pages 설정 | `Deploy from a branch` → `gh-pages` /(root) |
-| 배포된 브랜치 | `gh-pages` — `broadcasts.json`(2026-12-18 기준 1,687곳) + `.nojekyll` + `privacy.html` |
+| 배포된 브랜치 | `gh-pages` — `broadcasts.json`(2026-12-18 기준 1,687곳, 위경도 `lat`·`lng` 포함) + `.nojekyll` + `privacy.html` |
+| 지오코딩 | `collector/geocode_broadcasts.py` — OpenStreetMap Nominatim(초당 1건 제한)으로 주소 → 위경도, 결과는 `collector/geocode_cache.json` 에 캐시 |
 | 수집기 | `collector/fetch_broadcasts.py` — `collector/sources.json` 소스 + `collector/inbox/*.json` 병합 → 필수 항목·보관 기간(30일) 검증 → `public/broadcasts.json` 갱신 |
 
 **자동 업데이트 방식:** 피클(Pickle) 예약 작업이 매일 **21:15(KST)** 에
@@ -116,6 +118,20 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 - **[네이버 지도] [카카오] [구글]** — 앱 스킴(`nmap://`, `kakaomap://`)을 먼저 시도하고, 앱이 없으면 웹 검색으로 폴백
 - 방송 소개, **출처 링크 열기**, 정보 확인일
 
+### 지도 탭 (v0.6.0) — 전국 방송 맛집 지도
+- 하단 탭 바: `홈` · **`지도`** · `검색` · `찜` · `설정`
+- **무료 지도**: Android `WebView` + 앱에 내장한 **Leaflet 1.9.4** + **MarkerCluster 1.5.3** (`app/src/main/assets/map.html`, `assets/map/leaflet.js` 등) + OpenStreetMap 타일(`tile.openstreetmap.org`). API 키·유료 결제가 필요 없습니다.
+- 좌표(`lat`·`lng`)가 있는 방송 맛집을 코랄 원형 마커로 표시하고, 가까운 곳은 숫자 클러스터로 묶습니다. 마커·클러스터를 탭하면 확대/펼침.
+- **상단 토글**: `전체 보기` ↔ `현재 필터 적용` — 홈의 날짜·지역·방송사·프로그램 필터를 그대로 적용하고, 적용 중이면 어떤 필터인지 한 줄로 보여 줍니다.
+- **지역 점프 칩**: `전국` `서울` `인천` `경기` `강원` `충청` `전라` `경상` `제주` — 누르면 해당 권역으로 지도를 옮깁니다.
+- **마커 요약 카드**(팝업): 방송사·프로그램, 가게 이름, 방영일(요일)·지역, 대표 메뉴, 주소 + 버튼 3개
+  - `상세 보기` → 앱의 상세 바텀시트(메뉴·가격·전화·블로그·출처·찜)
+  - `네이버 지도` → 네이버 지도 앱/웹으로 길찾기 검색
+  - `☆ 찜하기` → 찜 토글(지도 위치·열린 카드 유지, 마커가 금색 ★ 로 바뀜)
+- 좌표를 찾지 못한 항목은 지도에 표시하지 않고 그 수를 안내합니다(목록·검색·찜 화면에는 그대로 보임).
+- 외부 링크(© OpenStreetMap 등)는 WebView 안에서 열지 않고 기본 브라우저로 넘깁니다.
+- 좌표 데이터: 1,687곳 중 **1,687곳 전부** 확보 (정확한 번지·건물 420 · 도로 중심 755 · 동·읍·면 129 · 시군구 379 · 시도 4) — 수집기 안내는 `collector/README.md`, 주소별 정밀도는 `collector/geocode_cache.json`.
+
 ### 검색 탭
 - 가게명·지역·메뉴·프로그램·코너·주소를 한 번에 검색 (대소문자 무시) + 방송사·프로그램·지역 필터 동시 적용
 - 예: `성수`, `족발`, `오늘N`, `원주`
@@ -161,31 +177,36 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 ```
 tv-matjip-android/
 ├── app/src/main/
-│   ├── assets/broadcasts.json               # 방송 데이터(피드 스키마 v1, 1,687곳 · 오프라인 첫 화면용)
+│   ├── assets/broadcasts.json               # 방송 데이터(피드 스키마 v1, 1,687곳 · 오프라인 첫 화면용 · 위경도 포함)
+│   ├── assets/map.html                      # 지도 WebView 페이지(Leaflet + MarkerCluster 로컬 자산)
+│   ├── assets/map/                          # leaflet.js·css, leaflet.markercluster.js·css, map.js, map.css
 │   ├── java/com/tvmatjip/android/
 │   │   ├── MainActivity.kt
 │   │   ├── ads/AdsConfig.kt                 # AdMob 앱·배너 ID, 테스트 ID 판별·형식 검사
-│   │   ├── data/BroadcastItem.kt            # @Serializable 모델(BroadcastItem, BroadcastFeed, blogUrl)
+│   │   ├── data/BroadcastItem.kt            # @Serializable 모델(BroadcastItem, BroadcastFeed, blogUrl, lat·lng)
 │   │   ├── data/BroadcastFilters.kt         # 날짜·방송사·프로그램·지역(권역)·검색·정렬 (순수 로직, 테스트 대상)
+│   │   ├── data/MapMarker.kt                # 지도 마커 모델·좌표 검증·JSON 인코딩·지역 점프 좌표 (테스트 대상)
 │   │   ├── data/BroadcastRepository.kt      # assets 로드, 원격 캐시, 폴백
 │   │   ├── data/RemoteFeedLoader.kt         # 원격 HTTP 다운로드(Context 무관, 테스트 대상)
-│   │   ├── ui/AppViewModel.kt               # 상태(피드·날짜/방송사/프로그램 필터·찜·원격URL·메시지)
-│   │   ├── ui/TvMatjipApp.kt                # Scaffold + 하단 탭 + 상세 시트
-│   │   ├── ui/screens/                      # Home / Search / Favorites / Settings
+│   │   ├── ui/AppViewModel.kt               # 상태(피드·날짜/방송사/프로그램 필터·찜·원격URL·메시지·id 색인)
+│   │   ├── ui/TvMatjipApp.kt                # Scaffold + 하단 탭(홈/지도/검색/찜/설정) + 상세 시트
+│   │   ├── ui/screens/                      # Home / Map / Search / Favorites / Settings
 │   │   ├── ui/components/                   # 카드, 배지, 상세 시트(블로그 버튼 포함), AdBanner(AdMob 배너)
 │   │   └── util/Links.kt                    # 전화·지도·블로그 검색·클립보드
 │   └── res/                                 # 테마, 앱 아이콘(적응형 PNG: 그라데이션 배경 + 로고 전경, 레거시 mipmap PNG)
-├── app/src/test/java/.../data/              # BroadcastFilters/AssetsFeed/RemoteFeedLoader 테스트
+├── app/src/test/java/.../data/              # BroadcastFilters/AssetsFeed/MapMarkers/RemoteFeedLoader 테스트
 ├── app/src/test/java/.../util/LinksTest.kt  # 네이버 블로그 검색 주소 생성 테스트
 ├── app/src/test/java/.../ads/AdsConfigTest.kt # AdMob ID 형식·테스트 모드 테스트(5개)
 ├── collector/                               # 무료 자동 수집 파이프라인(GitHub Actions + Pages)
-│   ├── fetch_broadcasts.py                  # 스키마에 blogUrl 선택 필드 반영
+│   ├── fetch_broadcasts.py                  # 스키마에 blogUrl 선택 필드 반영, lat·lng 보존
+│   ├── geocode_broadcasts.py                # 주소 → 위경도(OpenStreetMap Nominatim, 초당 1건 제한, 폴백)
+│   ├── geocode_cache.json                   # 주소별 지오코딩 결과 캐시(정밀도 포함)
 │   ├── sources.json
 │   ├── inbox/                               # 수동 확인 항목 투입구
 │   ├── update-broadcasts.yml
 │   ├── README.md
-│   └── tests/                               # 수집기 테스트 6개(네트워크 불필요)
-├── public/broadcasts.json                   # Pages 로 배포되는 데이터 사본(앱 assets와 동일)
+│   └── tests/                               # 수집기·지오코더 테스트(네트워크 불필요)
+├── public/broadcasts.json                   # Pages 로 배포되는 데이터 사본(앱 assets와 동일, 위경도 포함)
 ├── public/privacy.html                      # 개인정보처리방침 페이지(Pages gh-pages 루트로 복사 배포, v0.5.0 광고 고지 포함)
 ├── store/                                   # Play Store 출시 자료 (store-listing-ko.md, icon-512.png, feature-graphic-1024x500.png, make_store_graphics.py)
 └── README.md
@@ -200,10 +221,14 @@ tv-matjip-android/
   "broadcaster": "SBS",
   "program": "생활의 달인",
   "restaurant": "띤꾸이",
-  "blogUrl": "https://aladum.com/lifemaster-1058-ddinggui-sinsa/"
+  "blogUrl": "https://aladum.com/lifemaster-1058-ddinggui-sinsa/",
+  "lat": 37.5175,
+  "lng": 127.0212
 }
 ```
 
+- `lat` · `lng` 은 **선택(숫자, v0.6.0)**: 지도 탭 마커의 위경도. 대한민국 범위(위도 33~39, 경도 124~132)만 인정하며, 찾지 못한 항목은 필드가 없습니다.
+  `fetch_broadcasts.py` 는 병합할 때 기존 항목의 좌표를 보존하고, 범위를 벗어난 값은 버립니다.
 - `blogUrl` 은 **선택 필드**(기본 `""`). 비어 있으면 앱이 네이버 블로그 모바일 검색으로 대신 연결합니다.
 - 수집기(`collector/fetch_broadcasts.py`)도 같은 필드를 읽고, `http(s)://` 가 아닌 값은 버립니다.
 
@@ -218,21 +243,24 @@ export ANDROID_HOME=/workspace/.toolchain/sdk
 ./gradlew --no-daemon :app:assembleDebug          # APK
 ./gradlew --no-daemon :app:testDebugUnitTest      # 단위 테스트
 python3 collector/tests/test_fetch_broadcasts.py  # 수집기 테스트
+python3 collector/tests/test_geocode.py           # 지오코더 테스트(네트워크 불필요)
+python3 collector/geocode_broadcasts.py --data public/broadcasts.json --out public/broadcasts.json  # 새 주소 좌표 채우기
 ```
 
-이 저장소에서 확인한 결과(2026-12-18, v0.5.0):
+이 저장소에서 확인한 결과(2026-12-19, v0.6.0):
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 22.0MB, versionCode 8 / versionName 0.5.0 (`--no-build-cache clean` 전체 빌드도 1분 37초에 통과) |
-| APK 서명 | **`$HOME/.android/debug.keystore`**(CN=Android Debug) 로 서명 |
-| 단위 테스트 | **59개 통과 / 0 실패** (기존 54개 + `AdsConfigTest` 5개) |
-| AdMob 매니페스트 | APK 병합 매니페스트에서 `com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-3940256099942544~3347511713`(테스트 앱 ID), `com.google.android.gms.permission.AD_ID` 확인. `-PADMOB_*` 와 `local.properties` 로 넣은 ID가 `BuildConfig` 에 반영되는 것 확인 |
-| 수집기 테스트 | **6개 통과** — 소스 파싱, 인박스 병합, blogUrl 보존·비정상 값 제거, 만료 정리, 정렬, dry-run, 소스 실패 시 기존 데이터 보존 |
-| 개인정보처리방침 | `https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html` HTTP **200** 확인, AdMob·ADID·맞춤형 광고 거부 고지 반영 (`main`·`gh-pages` 양쪽 커밋) |
-| 아이콘 | `mipmap-anydpi-v26/ic_launcher.xml` → `drawable/ic_launcher_background.png`(코랄 그라데이션) + `drawable/ic_launcher_foreground.png`(굵은 TV 전경, 폭 60.0dp × 58.2dp), 레거시 `mipmap-*/ic_launcher(.png/_round.png)`, `drawable-*/ic_brand_logo.png` 5밀도 포장 확인. TV 최대 반경 35.6dp < 원형 마스크 36dp |
-| 스토어 그래픽 | `store/icon-512.png`(512×512, 252KB) · `store/feature-graphic-1024x500.png`(1024×500, 299KB) — 로고 테두리에서 맞춘 코랄 그라데이션 배경 + 3D TV 로고 + Noto Sans CJK KR 제목/부제 |
-| 산출물 | `downloads/tv-matjip-note-v0.5.0.apk` (이전: `downloads/tv-matjip-note-v0.4.0.apk`) |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 22.1MB(22,141,266 bytes), versionCode **9** / versionName **0.6.0** (`aapt2 dump badging` 확인) |
+| APK 서명 | `$HOME/.android/debug.keystore`(CN=Android Debug) 로 서명(v0.5.0 과 같은 공용 디버그 키) |
+| 단위 테스트 | **67개 통과 / 0 실패** (기존 59개 + `MapMarkersTest` 7개 + `AssetsFeedTest` 좌표 검증 1개) |
+| 수집기 테스트 | **7개 통과** — 기존 6개 + `lat`·`lng` 보존·범위 검증, 날짜 의존 assertion 제거 |
+| 지오코더 테스트 | **12개 통과** — 도로명 파싱, 폴백(도로명→동→지역), 정밀도 판별, 좌표 검증, 미발견 처리 |
+| 지오코딩 결과 | **1,687 / 1,687곳 좌표 확보(100%)** — exact(번지·건물) 420 · street(도로 중심) 755 · dong(동·읍·면) 129 · region(시군구) 379 · sido(시도) 4. OpenStreetMap Nominatim 공개 API(초당 1건 이하), 캐시 `collector/geocode_cache.json`(615KB) 로 이어하기 |
+| APK 자산 | `assets/map.html` + `assets/map/` 6개 파일(Leaflet 1.9.4·MarkerCluster 1.5.3·map.js·map.css) 포함, `assets/broadcasts.json` 1,687곳 모두 `lat`·`lng` 포함 확인 |
+| AdMob 매니페스트 | APK 병합 매니페스트에서 `com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-3940256099942544~3347511713`(테스트 앱 ID), `com.google.android.gms.permission.AD_ID` 유지 |
+| 개인정보처리방침 | `https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html` HTTP 200 유지(변경 없음) |
+| 산출물 | `downloads/tv-matjip-note-v0.6.0.apk` (이전: `downloads/tv-matjip-note-v0.5.0.apk`) |
 
 > 메모: 메모리 4GB 환경에서 AdMob SDK 추가 후 `mergeExtDexDebug` 단계가 OS 메모리 부족으로 JVM 이 죽어,
 > `gradle.properties` 의 `org.gradle.jvmargs` 에 `-XX:ActiveProcessorCount=1 -XX:+UseSerialGC -XX:CICompilerCount=2 -Xss512k` 를 더해
@@ -249,4 +277,10 @@ python3 collector/tests/test_fetch_broadcasts.py  # 수집기 테스트
 - 자동 수집은 방송사 페이지 구조에 의존합니다. 사이트 개편 시 `collector/sources.json` 의
   `entry_pattern` 을 고쳐야 하며, 그 전까지는 인박스(`collector/inbox/`)로 보완합니다.
 - 방송에서 상호를 공개하지 않은 회차는 자동 수집 대상이 아닙니다(추측 금지 원칙).
+- 지도 좌표는 OpenStreetMap Nominatim 검색 결과입니다. 도로명·번지를 정확히 찾은 곳(`exact`) 외에,
+  도로 중심(`street`)·동/읍/면(`dong`)·시군구(`region`)·시도(`sido`) 중심점으로 대신 대응한 곳이 있어
+  실제 가게 위치와 수십~수 km 차이가 날 수 있습니다. 정확한 위치는 마커 카드의 `네이버 지도` 버튼으로 확인하세요.
+- 지도 타일은 OpenStreetMap 공개 타일(`tile.openstreetmap.org`)을 불러오므로 지도 화면은 인터넷이 필요합니다.
+  (데이터 자체와 목록·검색·찜은 오프라인에서도 동작) OpenStreetMap 공개 타일은 대량 사용이 제한되어 있어
+  앱을 상용 배포할 때는 자체 타일·유료 지도 API 로 바꾸는 것을 권장합니다.
 - 앱은 프로토타입이라 로그인·서버 푸시·리뷰 작성 기능이 없습니다. 데이터만 원격으로 갱신합니다.

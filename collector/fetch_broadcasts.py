@@ -49,6 +49,8 @@ TEXT_FIELDS = (
     "restaurant", "region", "address", "phone", "mainMenu", "priceNote",
     "summary", "sourceUrl", "sourceName", "verifiedAt", "blogUrl",
 )
+# 지도 표시용 위경도. 숫자(float)로 보존하며, 값이 없거나 범위를 벗어나면 필드를 뺀다.
+COORD_FIELDS = ("lat", "lng")
 SUMMARY_LIMIT = 160
 
 DATE_PATTERNS = (
@@ -120,6 +122,37 @@ def clean_summary(value: str, limit: int = SUMMARY_LIMIT) -> str:
 def clean_url(value: str) -> str:
     text = strip_html(value)
     return text if re.match(r"^https?://", text) else ""
+
+
+def normalize_coord(value: Any) -> float | None:
+    """위경도 숫자를 정리한다. 숫자가 아니거나 범위를 벗어나면 None."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        raw = value.strip().replace(",", ".")
+        if not raw:
+            return None
+        try:
+            number = float(raw)
+        except ValueError:
+            return None
+    elif isinstance(value, (int, float)):
+        number = float(value)
+    else:
+        return None
+    if number != number or number in (float("inf"), float("-inf")):
+        return None
+    return round(number, 7)
+
+
+def valid_coord_pair(lat: Any, lng: Any) -> tuple[float, float] | None:
+    """대한민국 범위(위도 33~39, 경도 124~132) 안의 위경도 쌍만 돌려준다."""
+    nlat, nlng = normalize_coord(lat), normalize_coord(lng)
+    if nlat is None or nlng is None:
+        return None
+    if not (33.0 <= nlat <= 39.0 and 124.0 <= nlng <= 132.0):
+        return None
+    return nlat, nlng
 
 
 # ── 소스 읽기 ────────────────────────────────────────────────────────────
@@ -276,6 +309,10 @@ def normalize_item(row: dict[str, str], today: date, retention_days: int) -> dic
     if air_date < today - timedelta(days=retention_days) or air_date > today + timedelta(days=1):
         return None
 
+    coords = valid_coord_pair(row.get("lat"), row.get("lng"))
+    if coords is not None:
+        item["lat"], item["lng"] = coords
+
     item["id"] = make_id(item)
     return item
 
@@ -316,8 +353,15 @@ def merge_items(
     return kept
 
 
-def build_feed(items: list[dict[str, str]], generated_by: str, notes: str) -> dict[str, Any]:
-    ordered = [{field: item.get(field, "") for field in TEXT_FIELDS} for item in items]
+def build_feed(items: list[dict[str, Any]], generated_by: str, notes: str) -> dict[str, Any]:
+    ordered: list[dict[str, Any]] = []
+    for item in items:
+        row: dict[str, Any] = {field: item.get(field, "") for field in TEXT_FIELDS}
+        # 기존 데이터에 저장된 위경도(지도 좌표)는 병합 때마다 지워지지 않게 그대로 보존한다.
+        coords = valid_coord_pair(item.get("lat"), item.get("lng"))
+        if coords is not None:
+            row["lat"], row["lng"] = coords
+        ordered.append(row)
     return {
         "schemaVersion": SCHEMA_VERSION,
         "updatedAt": datetime.now(KST).replace(microsecond=0).isoformat(),
@@ -334,6 +378,7 @@ def write_atomic(path: Path, payload: dict[str, Any]) -> None:
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write(text)
+        os.chmod(temp_name, 0o644)
         os.replace(temp_name, path)
     finally:
         if os.path.exists(temp_name):

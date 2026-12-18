@@ -228,6 +228,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
     val favoriteItems: List<BroadcastItem> get() = favoriteItemsState.value
 
+    /** id → 항목 빠른 조회(지도 WebView 마커 탭에서 상세·지도 연결에 쓴다). 피드가 바뀔 때만 만든다. */
+    private val itemIndexState = derivedStateOf { feed.items.associateBy { it.id } }
+    fun itemById(id: String): BroadcastItem? = itemIndexState.value[id]
+
     val totalCount: Int get() = feed.items.size
 
     /** 설정 화면용 방영일 요약: "2026-01-02 ~ 2026-12-18 · 265일" (없으면 "없음"). */

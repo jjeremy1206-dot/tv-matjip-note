@@ -154,7 +154,9 @@ class CollectorTest(unittest.TestCase):
         self.assertNotIn("", names)
 
         self.assertEqual(feed["generatedBy"], "github-actions-collector")
-        self.assertTrue(feed["updatedAt"].startswith("2026-12-14"))
+        # updatedAt 은 실행 시각(ISO 8601)이라 날짜가 아니라 형식만 확인한다.
+        self.assertIn("T", feed["updatedAt"])
+        self.assertRegex(feed["updatedAt"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
         self.assertEqual(feed["schemaVersion"], 1)
 
     def test_source_fields_fill_from_config_and_page_url(self) -> None:
@@ -210,6 +212,48 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         after = (self.dir / "public" / "broadcasts.json").read_text(encoding="utf-8")
         self.assertEqual(before, after)
+
+    def test_coordinates_are_preserved_and_validated(self) -> None:
+        # 기존 항목의 위경도는 병합 뒤에도 숫자(float) 그대로 남아야 한다.
+        existing = self.existing["items"][0]
+        existing["lat"] = 37.5635123
+        existing["lng"] = 126.9825432
+        (self.dir / "public" / "broadcasts.json").write_text(
+            json.dumps(self.existing, ensure_ascii=False), encoding="utf-8"
+        )
+        # 인박스에 좌표가 있으면 살리고, 범위를 벗어난 좌표는 버린다.
+        inbox_path = self.dir / "inbox" / "2026-12-13.json"
+        inbox = json.loads(inbox_path.read_text(encoding="utf-8"))
+        inbox["items"][0]["lat"] = "37.8813"
+        inbox["items"][0]["lng"] = "127.7298"
+        inbox_path.write_text(json.dumps(inbox, ensure_ascii=False), encoding="utf-8")
+
+        result = self.run_collector()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        items = {item["restaurant"]: item for item in self.read_feed()["items"]}
+
+        self.assertEqual(items["기존식당"]["lat"], 37.5635123)
+        self.assertEqual(items["기존식당"]["lng"], 126.9825432)
+        self.assertIsInstance(items["기존식당"]["lat"], float)
+        self.assertEqual(items["인박스식당"]["lat"], 37.8813)
+        self.assertEqual(items["인박스식당"]["lng"], 127.7298)
+        # 좌표가 없는 항목에는 lat/lng 키가 생기지 않는다.
+        self.assertNotIn("lat", items["테스트식당"])
+        self.assertNotIn("lng", items["테스트식당"])
+
+        # 범위 밖·숫자 아닌 좌표는 버린다.
+        existing["lat"] = 999.0
+        existing["lng"] = 126.98
+        (self.dir / "public" / "broadcasts.json").write_text(
+            json.dumps(self.existing, ensure_ascii=False), encoding="utf-8"
+        )
+        inbox["items"][0]["lat"] = "abc"
+        inbox["items"][0]["lng"] = "127.7"
+        inbox_path.write_text(json.dumps(inbox, ensure_ascii=False), encoding="utf-8")
+        self.run_collector()
+        items = {item["restaurant"]: item for item in self.read_feed()["items"]}
+        self.assertNotIn("lat", items["기존식당"])
+        self.assertNotIn("lat", items["인박스식당"])
 
     def test_failed_sources_do_not_wipe_existing_data(self) -> None:
         config = {"sources": [{"id": "broken", "enabled": True, "url": "http://127.0.0.1:1/none"}]}

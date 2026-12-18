@@ -26,7 +26,7 @@ object RemoteFeedLoader {
             readTimeout = readTimeoutMs
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "TVMatjipNote-Android/0.4.0")
+            setRequestProperty("User-Agent", "TVMatjipNote-Android/0.6.0")
         }
         try {
             val code = connection.responseCode

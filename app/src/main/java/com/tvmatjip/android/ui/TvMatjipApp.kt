@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -46,6 +47,7 @@ import com.tvmatjip.android.data.BroadcastItem
 import com.tvmatjip.android.ui.components.DetailSheet
 import com.tvmatjip.android.ui.screens.FavoritesScreen
 import com.tvmatjip.android.ui.screens.HomeScreen
+import com.tvmatjip.android.ui.screens.MapScreen
 import com.tvmatjip.android.ui.screens.SearchScreen
 import com.tvmatjip.android.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
@@ -70,6 +72,7 @@ fun TvMatjipApp(viewModel: AppViewModel = viewModel()) {
 
     val tabs = listOf(
         TabItem("홈", Icons.Filled.Home),
+        TabItem("지도", Icons.Filled.Map),
         TabItem("검색", Icons.Filled.Search),
         TabItem("찜", Icons.Filled.Star),
         TabItem("설정", Icons.Filled.Settings)
@@ -131,8 +134,13 @@ fun TvMatjipApp(viewModel: AppViewModel = viewModel()) {
         ) {
             when (tabIndex) {
                 0 -> HomeScreen(viewModel = viewModel, onOpen = { detailItem = it })
-                1 -> SearchScreen(viewModel = viewModel, onOpen = { detailItem = it })
-                2 -> FavoritesScreen(viewModel = viewModel, onOpen = { detailItem = it })
+                1 -> MapScreen(
+                    viewModel = viewModel,
+                    onOpen = { detailItem = it },
+                    onMessage = { text -> scope.launch { snackbarHostState.showSnackbar(text) } }
+                )
+                2 -> SearchScreen(viewModel = viewModel, onOpen = { detailItem = it })
+                3 -> FavoritesScreen(viewModel = viewModel, onOpen = { detailItem = it })
                 else -> SettingsScreen(viewModel = viewModel, onMessage = { text ->
                     scope.launch { snackbarHostState.showSnackbar(text) }
                 })

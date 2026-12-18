@@ -43,7 +43,11 @@ data class BroadcastItem(
     val blogUrl: String = "",
     /** 정보를 확인한 날짜(YYYY-MM-DD). */
     @SerialName("verifiedAt")
-    val verifiedAt: String = ""
+    val verifiedAt: String = "",
+    /** 지도 표시용 위도. 주소 좌표를 찾지 못한 항목은 null(지도에 표시하지 않는다). */
+    val lat: Double? = null,
+    /** 지도 표시용 경도. */
+    val lng: Double? = null
 )
 
 /**

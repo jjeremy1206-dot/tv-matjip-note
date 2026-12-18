@@ -162,6 +162,28 @@ class AssetsFeedTest {
     }
 
     @Test
+    fun `지도 좌표 lat lng 이 대부분 항목에 채워지고 대한민국 범위 안이다`() {
+        val feed = loadFeed()
+        val withCoords = feed.items.count { it.lat != null && it.lng != null }
+        assertTrue("좌표가 채워진 항목이 1,600곳 미만: $withCoords", withCoords >= 1600)
+        for (item in feed.items) {
+            // lat·lng 은 둘 다 있거나 둘 다 없어야 한다.
+            assertEquals("lat/lng 짝이 안 맞음: ${item.id}", item.lat != null, item.lng != null)
+            val lat = item.lat
+            val lng = item.lng
+            if (lat != null && lng != null) {
+                assertTrue("위도 범위 오류: ${item.id} → $lat", lat in 33.0..39.0)
+                assertTrue("경도 범위 오류: ${item.id} → $lng", lng in 124.0..132.0)
+            }
+        }
+        // 지오코딩 회구 확인: 서울 종로구 계동길 5(선채 안국)는 정확한 좌표가 있어야 한다.
+        val seonchae = feed.items.firstOrNull { it.id == "comedy-tasty-594-seonchae-anguk" }
+        assertNotNull(seonchae)
+        assertTrue(seonchae!!.lat!! in 37.55..37.60)
+        assertTrue(seonchae.lng!! in 126.95..127.02)
+    }
+
+    @Test
     fun `깨진 JSON 은 예외로 끝나 폴백할 수 있다`() {
         try {
             json.decodeFromString(BroadcastFeed.serializer(), "{ this is not json }")

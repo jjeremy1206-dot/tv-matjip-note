@@ -22,10 +22,12 @@ GitHub Pages 로 공개해 앱이 내려받게 하는 구조입니다. 유료 �
 | 파일 | 역할 |
 | --- | --- |
 | `fetch_broadcasts.py` | 소스·인박스를 읽어 검증·병합하고 `broadcasts.json` 을 원자적으로 씀 |
+| `geocode_broadcasts.py` | 주소 → 위경도(`lat`, `lng`) 일괄 지오코딩(OpenStreetMap Nominatim, 키·결제 불필요) |
+| `geocode_cache.json` | 주소별 지오코딩 결과 캐시(다음 실행에서는 새 주소만 조회) |
 | `sources.json` | 수집 소스 목록(방송사 페이지 URL + 추출 정규식). 기본은 모두 `enabled: false` |
 | `inbox/*.json` | 화면에서 자동 추출이 어려운 회차를 사람이 확인해 넣는 통로 |
 | `update-broadcasts.yml` | GitHub Actions 워크플로 예시(→ `.github/workflows/` 로 복사) |
-| `tests/` | 네트워크 없이 수집기 동작을 검증하는 단위 테스트와 픽스처 |
+| `tests/` | 네트워크 없이 수집기·지오코더 동작을 검증하는 단위 테스트와 픽스처 |
 | `../public/broadcasts.json` | 배포되는 데이터 파일(워크플로가 갱신) |
 
 ## 5분 설정
@@ -79,7 +81,9 @@ GitHub Pages 로 공개해 앱이 내려받게 하는 구조입니다. 유료 �
       "sourceUrl": "https://...",
       "sourceName": "출처 이름",
       "verifiedAt": "2026-12-14",
-      "blogUrl": "https://blog.naver.com/.../123"
+      "blogUrl": "https://blog.naver.com/.../123",
+      "lat": 37.5776302,
+      "lng": 126.9865835
     }
   ]
 }
@@ -87,9 +91,36 @@ GitHub Pages 로 공개해 앱이 내려받게 하는 구조입니다. 유료 �
 
 - 필수: `airDate`, `broadcaster`, `program`, `restaurant`, `region`, `sourceUrl`
 - 빈 문자열 허용: `channel`, `episode`, `corner`, `address`, `phone`, `mainMenu`, `priceNote`, `summary`, `blogUrl`
+- `lat` · `lng` 은 **선택(숫자)**: 지도 탭에 마커를 띄우는 위경도(대한민국 범위만 인정). 좌표를 찾지 못한 항목은 필드가 빠지며,
+  `fetch_broadcasts.py` 는 병합할 때 기존 항목의 좌표를 그대로 보존합니다. 좌표가 없어도 앱 목록·검색에는 그대로 보입니다.
 - `blogUrl` 은 **선택**: 확인된 후기·방송정리 블로그 글 주소를 넣습니다. `http(s)://` 가 아니면 버리고,
   비어 있으면 앱이 네이버 블로그 모바일 검색(`where=blog`)으로 연결해 사진·메뉴를 보여줍니다.
 - 나중에 DB/API 로 옮겨도 이 JSON 스키마만 유지하면 앱은 그대로 동작합니다.
+
+## 지도 좌표(지오코딩) — `geocode_broadcasts.py`
+
+앱의 지도 탭(Leaflet + OpenStreetMap)은 각 항목의 `lat` · `lng` 로 마커를 찍습니다.
+키·결제가 필요 없는 **OpenStreetMap Nominatim** 공개 검색 API 를 쓰며, 이용 규칙에 따라
+**초당 1건 이하(기본 1.15초 간격)** 로만 요청합니다.
+
+```bash
+# 새로 추가된 주소만 조회해서 public/broadcasts.json 에 좌표를 채운다(캐시에 이어서 처리)
+python3 collector/geocode_broadcasts.py \
+    --data public/broadcasts.json --out public/broadcasts.json \
+    --cache collector/geocode_cache.json --verbose
+
+# 시간 예산을 정해 나눠 실행(중간에 멈춰도 캐시에 저장)
+python3 collector/geocode_broadcasts.py --time-budget 250
+
+# 테스트(네트워크 불필요)
+python3 collector/tests/test_geocode.py
+```
+
+- 주소별 결과를 `collector/geocode_cache.json` 에 저장하므로 다음 실행부터는 새 주소만 조회합니다.
+- 폴백 순서: 도로명+번지 → 도로명만 → 동/읍/면 → 시·군·구 → 시·도 중심.
+  정밀도(`exact`/`street`/`dong`/`region`/`sido`)는 캐시 파일에 남고, `broadcasts.json` 에는 숫자 `lat` · `lng` 만 들어갑니다.
+- 결과가 없으면 지어내지 않고 좌표를 비워 둡니다(다음 실행에서 다시 시도).
+- 앱 내장 데이터도 맞추려면 `app/src/main/assets/broadcasts.json` 에 `public/broadcasts.json` 을 복사합니다.
 
 ## 저작권·약관 안전 원칙
 
