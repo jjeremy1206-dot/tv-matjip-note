@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T21:53:05+09:00",
+  "updatedAt": "2026-12-18T21:54:37+09:00",
   "generatedBy": "github-actions-collector",
   "notes": "방송사 공개 자료와 방송 직후 보도로 확인한 사실 정보만 수록합니다. 확인되지 않은 주소·전화·가격은 비워 두고, 각 항목에 원문 출처 링크를 붙입니다.",
   "items": [
@@ -4885,12 +4885,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%8F%84%EB%A3%A8%EB%AC%B5%20%EC%96%91%EB%AF%B8%EB%A6%AC%20%EC%9A%94%EB%A6%AC%20%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4124-와규몽",
+      "id": "sbs-today-4125-와규몽",
       "airDate": "2026-11-12",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4124회",
+      "episode": "4125회",
       "corner": "맛있는 퇴근",
       "restaurant": "와규몽",
       "region": "인천 남동구",
@@ -5185,12 +5185,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%8B%A0%ED%9A%A8%EA%B7%A4%ED%96%A5%EA%B3%BC%EC%A6%90%20%EC%A0%9C%EC%A3%BC%20%EC%84%9C%EA%B7%80%ED%8F%AC%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4123-mandoo-bar-만두바",
+      "id": "sbs-today-4124-mandoo-bar-만두바",
       "airDate": "2026-11-11",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4123회",
+      "episode": "4124회",
       "corner": "이유 있는 맛플리",
       "restaurant": "MANDOO BAR",
       "region": "서울 마포구",
@@ -5505,12 +5505,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%8C%80%EB%A7%88%EC%97%90%EC%8A%A4%EC%8B%9C%20%EC%84%9C%EC%9A%B8%20%EB%85%B8%EC%9B%90%EA%B5%AC"
     },
     {
-      "id": "sbs-today-4121-사우나미-서울숲점",
+      "id": "sbs-today-4122-사우나미-서울숲점",
       "airDate": "2026-11-09",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4121회",
+      "episode": "4122회",
       "corner": "대식가",
       "restaurant": "사우나미 서울숲점",
       "region": "서울 성동구",
@@ -5525,12 +5525,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%82%AC%EC%9A%B0%EB%82%98%EB%AF%B8%20%EC%84%9C%EC%9A%B8%EC%88%B2%EC%A0%90%20%EC%84%9C%EC%9A%B8%20%EC%84%B1%EB%8F%99%EA%B5%AC"
     },
     {
-      "id": "sbs-today-4121-박가네빈대떡",
+      "id": "sbs-today-4122-박가네빈대떡",
       "airDate": "2026-11-09",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4121회",
+      "episode": "4122회",
       "corner": "대식가",
       "restaurant": "박가네빈대떡",
       "region": "서울 종로구",
@@ -5645,12 +5645,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%B9%88%EC%8A%A4%20601%20%EA%B2%BD%EA%B8%B0%20%EC%88%98%EC%9B%90%EC%8B%9C%20%ED%8C%A5%20%EB%94%94%EC%A0%80%ED%8A%B8%20%EC%B9%B4%ED%8E%98"
     },
     {
-      "id": "sbs-today-4120-청온칼국수",
+      "id": "sbs-today-4121-청온칼국수",
       "airDate": "2026-11-06",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4120회",
+      "episode": "4121회",
       "corner": "인정 맛집 – 쌀쌀한 지금이 딱! 영등포 0000",
       "restaurant": "청온칼국수",
       "region": "서울 영등포구",
@@ -5665,12 +5665,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%B2%AD%EC%98%A8%EC%B9%BC%EA%B5%AD%EC%88%98%20%EC%84%9C%EC%9A%B8%20%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC%20%EB%8B%AD%EC%B9%BC%EA%B5%AD%EC%88%98"
     },
     {
-      "id": "sbs-today-4120-엄마매점",
+      "id": "sbs-today-4121-엄마매점",
       "airDate": "2026-11-06",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4120회",
+      "episode": "4121회",
       "corner": "인생분식 – 내 곁에 행복을 말하다",
       "restaurant": "엄마매점",
       "region": "전남 여수시",
@@ -5725,12 +5725,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%8F%8C%EC%A7%91%EC%8B%9D%EB%8B%B9%20%EC%B6%A9%EB%B6%81%20%EB%8B%A8%EC%96%91%EA%B5%B0%20%EA%B3%A4%EB%93%9C%EB%A0%88%20%EB%A7%88%EB%8A%98%20%EC%A0%95%EC%8B%9D"
     },
     {
-      "id": "sbs-today-4119-인계면옥",
+      "id": "sbs-today-4120-인계면옥",
       "airDate": "2026-11-05",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4119회",
+      "episode": "4120회",
       "corner": "맛있는 퇴근 – 오늘은 순살 감자탕면!",
       "restaurant": "인계면옥",
       "region": "경기 수원시",
@@ -5925,12 +5925,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%A7%88%EC%99%95%EC%9C%A1%EC%A0%84%28%EC%95%BC%EC%8B%9C%EC%9E%A5%29%20%EC%A0%84%EB%B6%81%20%EC%A0%84%EC%A3%BC%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4118-모슬포좁짝뼈국수",
+      "id": "sbs-today-4119-모슬포좁짝뼈국수",
       "airDate": "2026-11-04",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4118회",
+      "episode": "4119회",
       "corner": "이유 있는 맛플리 – 토박이가 완성한 제주의 맛",
       "restaurant": "모슬포좁짝뼈국수",
       "region": "제주 서귀포시",
@@ -6325,12 +6325,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%AA%A8%EC%B0%8C%EC%9D%98%20%EC%88%B2%20%EA%B2%BD%EA%B8%B0%20%EA%B5%AC%EB%A6%AC%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4116-해정집",
+      "id": "sbs-today-4118-해정집",
       "airDate": "2026-11-02",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4116회",
+      "episode": "4118회",
       "corner": "대식가",
       "restaurant": "해정집",
       "region": "서울 마포구",
@@ -6345,12 +6345,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%ED%95%B4%EC%A0%95%EC%A7%91%20%EC%84%9C%EC%9A%B8%20%EB%A7%88%ED%8F%AC%EA%B5%AC%20%ED%8E%98%ED%8D%BC%EB%A1%9C%EB%8B%88%20%EA%B0%91%EC%98%A4%EC%A7%95%EC%96%B4%EB%B3%B6%EC%9D%8C"
     },
     {
-      "id": "sbs-today-4116-다시-봄-다이닝",
+      "id": "sbs-today-4118-다시-봄-다이닝",
       "airDate": "2026-11-02",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4116회",
+      "episode": "4118회",
       "corner": "빵 속에 숨겨진 보물/ 뇨키의 화끈한 일탈/ 화분의 정체?",
       "restaurant": "다시 봄 다이닝",
       "region": "경기 수원시",
@@ -6545,12 +6545,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%8B%A4%EB%8B%B4%20%ED%95%9C%EC%A0%95%EC%8B%9D%20%EA%B2%BD%EB%B6%81%20%EA%B2%BD%EC%A3%BC%EC%8B%9C%20%EA%B8%88%EB%A6%AC%EB%8B%A8%EA%B8%B8%20%EB%B0%9C%ED%9A%A8%20%ED%95%9C%EC%A0%95%EC%8B%9D"
     },
     {
-      "id": "sbs-today-4115-화곡영양족발",
+      "id": "sbs-today-4117-화곡영양족발",
       "airDate": "2026-10-30",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4115회",
+      "episode": "4117회",
       "corner": "맛불 작전—오늘의 맛불 메뉴, 족발 VS 보쌈",
       "restaurant": "화곡영양족발",
       "region": "서울 강서구",
@@ -6565,12 +6565,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%ED%99%94%EA%B3%A1%EC%98%81%EC%96%91%EC%A1%B1%EB%B0%9C%20%EC%84%9C%EC%9A%B8%20%EA%B0%95%EC%84%9C%EA%B5%AC%20%EC%A1%B1%EB%B0%9C%20%EB%8C%80"
     },
     {
-      "id": "sbs-today-4115-정평할매국수",
+      "id": "sbs-today-4117-정평할매국수",
       "airDate": "2026-10-30",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4115회",
+      "episode": "4117회",
       "corner": "인생분식—그리움, 35년 잔치국수",
       "restaurant": "정평할매국수",
       "region": "경북 경산시",
@@ -6585,12 +6585,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%A0%95%ED%8F%89%ED%95%A0%EB%A7%A4%EA%B5%AD%EC%88%98%20%EA%B2%BD%EB%B6%81%20%EA%B2%BD%EC%82%B0%EC%8B%9C%20%EC%9E%94%EC%B9%98%EA%B5%AD%EC%88%98"
     },
     {
-      "id": "sbs-today-4115-남도보쌈파전",
+      "id": "sbs-today-4117-남도보쌈파전",
       "airDate": "2026-10-30",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4115회",
+      "episode": "4117회",
       "corner": "맛불 작전—오늘의 맛불 메뉴, 족발 VS 보쌈",
       "restaurant": "남도보쌈파전",
       "region": "서울 동대문구",
@@ -6785,12 +6785,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%8C%80%ED%8F%AC%ED%95%AD%EC%9B%90%EC%A1%B0%ED%8A%80%EA%B9%80%EA%B3%A8%EB%AA%A9%20%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4113-까치네",
+      "id": "sbs-today-4116-까치네",
       "airDate": "2026-10-28",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4113회",
+      "episode": "4116회",
       "corner": "이유 있는 맛플리—가을 추위엔 자가제면 칼국수",
       "restaurant": "까치네",
       "region": "경기 화성시",
@@ -6985,12 +6985,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EA%B3%A8%ED%83%95%28%EA%B3%A8%EB%B1%85%EC%9D%B4%ED%83%95%29%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EB%9E%91%EA%B5%AC"
     },
     {
-      "id": "sbs-today-4112-호보갈비",
+      "id": "sbs-today-4115-호보갈비",
       "airDate": "2026-10-27",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4112회",
+      "episode": "4115회",
       "corner": "UDT—낮과 밤이 모두 즐거워, 용리단길 편",
       "restaurant": "호보갈비",
       "region": "서울 용산구",
@@ -7005,12 +7005,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%ED%98%B8%EB%B3%B4%EA%B0%88%EB%B9%84%20%EC%84%9C%EC%9A%B8%20%EC%9A%A9%EC%82%B0%EA%B5%AC%20%EB%A7%88%EB%8A%98%EA%B0%88%EB%B9%84%28%EC%86%8C%EA%B3%A0%EA%B8%B0%29"
     },
     {
-      "id": "sbs-today-4112-산씽",
+      "id": "sbs-today-4115-산씽",
       "airDate": "2026-10-27",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4112회",
+      "episode": "4115회",
       "corner": "UDT—낮과 밤이 모두 즐거워, 용리단길 편",
       "restaurant": "산씽",
       "region": "서울 용산구",
@@ -7425,12 +7425,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%A7%88%EC%9D%B4%EC%82%B0%ED%9E%90%EB%A7%81%ED%95%98%EC%9A%B0%EC%8A%A4%20%EC%A0%84%EB%B6%81%20%EC%A7%84%EC%95%88%EA%B5%B0%20%ED%99%8D%EC%82%BC%EB%8F%88%EA%B0%80%EC%8A%A4%2C%20%EC%9D%B8%EC%82%BC%EC%83%90%EB%9F%AC%EB%93%9C"
     },
     {
-      "id": "sbs-today-4110-짬뽕일상",
+      "id": "sbs-today-4113-짬뽕일상",
       "airDate": "2026-10-23",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4110회",
+      "episode": "4113회",
       "corner": "맛불 작전—솥뚜껑닭매운탕 VS 대왕해물전골",
       "restaurant": "짬뽕일상",
       "region": "경기 화성시",
@@ -7445,12 +7445,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%A7%AC%EB%BD%95%EC%9D%BC%EC%83%81%20%EA%B2%BD%EA%B8%B0%20%ED%99%94%EC%84%B1%EC%8B%9C%20%EC%A1%B0%EA%B0%9C%EC%A7%AC%EB%BD%95%EC%A0%84%EA%B3%A8"
     },
     {
-      "id": "sbs-today-4110-민기남씨네솥뚜껑닭매운탕",
+      "id": "sbs-today-4113-민기남씨네솥뚜껑닭매운탕",
       "airDate": "2026-10-23",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4110회",
+      "episode": "4113회",
       "corner": "맛불 작전—솥뚜껑닭매운탕 VS 대왕해물전골",
       "restaurant": "민기남씨네솥뚜껑닭매운탕",
       "region": "경기 가평군",
@@ -7465,12 +7465,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%AF%BC%EA%B8%B0%EB%82%A8%EC%94%A8%EB%84%A4%EC%86%A5%EB%9A%9C%EA%BB%91%EB%8B%AD%EB%A7%A4%EC%9A%B4%ED%83%95%20%EA%B2%BD%EA%B8%B0%20%EA%B0%80%ED%8F%89%EA%B5%B0%20%EC%86%A5%EB%9A%9C%EA%BB%91%ED%86%A0%EC%A2%85%EB%8B%AD%EB%A7%A4%EC%9A%B4%ED%83%95%202%EC%9D%B8"
     },
     {
-      "id": "sbs-today-4110-떡사모",
+      "id": "sbs-today-4113-떡사모",
       "airDate": "2026-10-23",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4110회",
+      "episode": "4113회",
       "corner": "인생분식—사랑을 담다, 추억의 즉석떡볶이",
       "restaurant": "떡사모",
       "region": "경북 구미시",
@@ -7605,12 +7605,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EA%B3%A0%EA%B5%AC%EB%A7%88%EC%A4%84%EA%B8%B0%20%EA%B0%90%EC%9E%90%ED%83%95%20%EB%BC%88%EC%A7%91%20%EC%9D%B8%EC%B2%9C%20%EB%AF%B8%EC%B6%94%ED%99%80%EA%B5%AC%20%EA%B3%A0%EA%B5%AC%EB%A7%88%EC%A4%84%EA%B8%B0%EB%A5%BC%20%EB%8D%94%ED%95%9C%20%EA%B0%90%EC%9E%90%ED%83%95%EA%B3%BC%20%EB%BC%88%ED%95%B4%EC%9E%A5%EA%B5%AD"
     },
     {
-      "id": "sbs-today-4109-단샤오담-노원본점",
+      "id": "sbs-today-4112-단샤오담-노원본점",
       "airDate": "2026-10-22",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4109회",
+      "episode": "4112회",
       "corner": "맛있는 퇴근—오늘은 골라 먹는 딤섬!",
       "restaurant": "단샤오담 노원본점",
       "region": "서울 노원구",
@@ -7725,12 +7725,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%ED%91%B8%EB%93%9C%EC%8A%A4%ED%86%A0%EB%A6%AC%20%EA%B2%BD%EA%B8%B0%20%EA%B4%91%EC%A3%BC%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4108-용산봉숭아",
+      "id": "sbs-today-4111-용산봉숭아",
       "airDate": "2026-10-21",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4108회",
+      "episode": "4111회",
       "corner": "이유 있는 맛플리—가을밤에 딱! 별미 한 상",
       "restaurant": "용산봉숭아",
       "region": "서울 용산구",
@@ -7885,12 +7885,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EA%B2%BD%EC%A3%BC%EB%B7%94%ED%8E%98%EC%8B%9D%EB%8B%B9%20%EA%B2%BD%EB%B6%81%20%EA%B2%BD%EC%A3%BC%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4107-삼순이",
+      "id": "sbs-today-4110-삼순이",
       "airDate": "2026-10-20",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4107회",
+      "episode": "4110회",
       "corner": "UDT – 2억 빚 갚은 할머니의 짜글이",
       "restaurant": "삼순이",
       "region": "충북 증평군",
@@ -8105,12 +8105,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%B0%A9%ED%99%94%EB%8F%99%EC%AD%88%EA%BE%B8%EB%AF%B8%EB%A7%88%EC%9D%841997%20%EC%84%9C%EC%9A%B8%20%EA%B0%95%EC%84%9C%EA%B5%AC"
     },
     {
-      "id": "sbs-today-4105-청송손칼국수",
+      "id": "sbs-today-4108-청송손칼국수",
       "airDate": "2026-10-16",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4105회",
+      "episode": "4108회",
       "corner": "인생분식",
       "restaurant": "청송손칼국수",
       "region": "서울 중구",
@@ -8125,12 +8125,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%B2%AD%EC%86%A1%EC%86%90%EC%B9%BC%EA%B5%AD%EC%88%98%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%86%90%EC%B9%BC%EA%B5%AD%EC%88%98"
     },
     {
-      "id": "sbs-today-4105-청담해정",
+      "id": "sbs-today-4108-청담해정",
       "airDate": "2026-10-16",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4105회",
+      "episode": "4108회",
       "corner": "맛불 작전",
       "restaurant": "청담해정",
       "region": "서울 강남구",
@@ -8145,12 +8145,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%B2%AD%EB%8B%B4%ED%95%B4%EC%A0%95%20%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%ED%95%9C%EC%9A%B0%20%EA%B3%B1%EC%B0%BD%EC%A0%84%EA%B3%A8%20%28%EC%A4%91%29"
     },
     {
-      "id": "sbs-today-4105-이주연한우곱창",
+      "id": "sbs-today-4108-이주연한우곱창",
       "airDate": "2026-10-16",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4105회",
+      "episode": "4108회",
       "corner": "맛불 작전",
       "restaurant": "이주연한우곱창",
       "region": "인천 연수구",
@@ -8165,12 +8165,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%9D%B4%EC%A3%BC%EC%97%B0%ED%95%9C%EC%9A%B0%EA%B3%B1%EC%B0%BD%20%EC%9D%B8%EC%B2%9C%20%EC%97%B0%EC%88%98%EA%B5%AC%20%ED%95%9C%EC%9A%B0%EB%AA%A8%EB%93%AC%20A%20%282%EC%9D%B8%20%EC%9D%B4%EC%83%81%20%EC%A3%BC%EB%AC%B8%29"
     },
     {
-      "id": "sbs-today-4105-오사카-타코야키-에비스",
+      "id": "sbs-today-4108-오사카-타코야키-에비스",
       "airDate": "2026-10-16",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4105회",
+      "episode": "4108회",
       "corner": "너는 내 운명",
       "restaurant": "오사카 타코야키 에비스",
       "region": "울산 중구",
@@ -8185,12 +8185,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%98%A4%EC%82%AC%EC%B9%B4%20%ED%83%80%EC%BD%94%EC%95%BC%ED%82%A4%20%EC%97%90%EB%B9%84%EC%8A%A4%20%EC%9A%B8%EC%82%B0%20%EC%A4%91%EA%B5%AC%20%ED%83%80%EC%BD%94%EC%95%BC%ED%82%A4%20%EC%98%A4%EB%A6%AC%EC%A7%80%EB%82%A0%206%EC%95%8C"
     },
     {
-      "id": "sbs-today-4105-군산아나고",
+      "id": "sbs-today-4108-군산아나고",
       "airDate": "2026-10-16",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4105회",
+      "episode": "4108회",
       "corner": "대반지",
       "restaurant": "군산아나고",
       "region": "전북 군산시",
@@ -8325,12 +8325,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%82%A8%ED%98%84%EA%B3%A8%20%EA%B2%BD%EA%B8%B0%20%EC%9D%98%EC%99%95%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4104-청명칼국수",
+      "id": "sbs-today-4107-청명칼국수",
       "airDate": "2026-10-15",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4104회",
+      "episode": "4107회",
       "corner": "맛있는 퇴근",
       "restaurant": "청명칼국수",
       "region": "경기 수원시",
@@ -8525,12 +8525,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%AC%B8%ED%99%94%EC%98%A5%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC"
     },
     {
-      "id": "sbs-today-4102-더기와-합정점",
+      "id": "sbs-today-4105-더기와-합정점",
       "airDate": "2026-10-13",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4102회",
+      "episode": "4105회",
       "corner": "UDT – 개성 넘치는 동네, 서교동",
       "restaurant": "더기와 합정점",
       "region": "서울 마포구",
@@ -8545,12 +8545,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EB%8D%94%EA%B8%B0%EC%99%80%20%ED%95%A9%EC%A0%95%EC%A0%90%20%EC%84%9C%EC%9A%B8%20%EB%A7%88%ED%8F%AC%EA%B5%AC%20%EC%84%9C%ED%95%B4%EC%95%88%EC%A7%81%EC%86%A1%20%ED%99%9C%EA%BD%83%EA%B2%8C%EA%B5%AC%EC%9D%B4"
     },
     {
-      "id": "sbs-today-4102-뉴욕아파트먼트",
+      "id": "sbs-today-4105-뉴욕아파트먼트",
       "airDate": "2026-10-13",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4102회",
+      "episode": "4105회",
       "corner": "UDT – 개성 넘치는 동네, 서교동",
       "restaurant": "뉴욕아파트먼트",
       "region": "서울 마포구",
@@ -8745,12 +8745,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%98%81%EB%8F%84%EB%8B%A4%EB%A6%AC%EB%96%A1%EB%B0%A9%20%EB%B6%80%EC%82%B0%20%EC%98%81%EB%8F%84%EA%B5%AC"
     },
     {
-      "id": "sbs-today-4101-오키나라",
+      "id": "sbs-today-4104-오키나라",
       "airDate": "2026-10-12",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4101회",
+      "episode": "4104회",
       "corner": "대식가 – 가을엔 제철 해산물이어라",
       "restaurant": "오키나라",
       "region": "서울 중랑구",
@@ -8765,12 +8765,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%98%A4%ED%82%A4%EB%82%98%EB%9D%BC%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EB%9E%91%EA%B5%AC%20%EA%B7%B9%EB%9D%BD"
     },
     {
-      "id": "sbs-today-4101-영동그집",
+      "id": "sbs-today-4104-영동그집",
       "airDate": "2026-10-12",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4101회",
+      "episode": "4104회",
       "corner": "대식가 – 고기를 품은 고기",
       "restaurant": "영동그집",
       "region": "서울 강남구",
@@ -8985,12 +8985,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EA%B0%95%EB%B3%80%EC%83%81%ED%9A%8C%20%EC%84%9C%EC%9A%B8%20%EB%8F%99%EC%9E%91%EA%B5%AC"
     },
     {
-      "id": "sbs-today-4099-그리스마스",
+      "id": "sbs-today-4102-그리스마스",
       "airDate": "2026-10-08",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4099회",
+      "episode": "4102회",
       "corner": "맛있는 퇴근",
       "restaurant": "그리스마스",
       "region": "서울 서초구",
@@ -9065,12 +9065,12 @@
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EA%B9%80%EC%84%A0%EC%9E%A5%ED%9A%9F%EC%A7%91%20%EA%B2%BD%EB%82%A8%20%ED%86%B5%EC%98%81%EC%8B%9C"
     },
     {
-      "id": "sbs-today-4098-청담닭개장",
+      "id": "sbs-today-4101-청담닭개장",
       "airDate": "2026-10-07",
       "broadcaster": "SBS",
       "channel": "SBS",
       "program": "생방송 투데이",
-      "episode": "4098회",
+      "episode": "4101회",
       "corner": "이유 있는 맛플리 – 정성으로 완성한 토종닭 한 상",
       "restaurant": "청담닭개장",
       "region": "경기 평택시",
