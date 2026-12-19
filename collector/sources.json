@@ -49,6 +49,17 @@
       "program": "",
       "sourceName": "자체 배포 피드",
       "url": "https://<깃허브아이디>.github.io/tv-matjip-data/broadcasts.json"
+    },
+    {
+      "id": "youtube-sungsikyung-meokeultende",
+      "enabled": false,
+      "kind": "html",
+      "broadcaster": "유튜브",
+      "channel": "성시경 SUNG SI KYUNG",
+      "program": "성시경의 먹을텐데",
+      "sourceName": "성시경 SUNG SI KYUNG 유튜브",
+      "url": "https://www.youtube.com/@sungsikyung",
+      "note": "유튜브 채널은 자동 수집 대신 collector/inbox/meokeultende-backfill.json 으로 회차·식당을 확인해 넣습니다."
     }
   ]
 }

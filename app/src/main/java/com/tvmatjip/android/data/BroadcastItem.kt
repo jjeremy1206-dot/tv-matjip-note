@@ -14,9 +14,9 @@ data class BroadcastItem(
     val id: String,
     /** 방영일. ISO 날짜 문자열(YYYY-MM-DD). */
     val airDate: String,
-    /** 방송사. 예: SBS, KBS, MBN */
+    /** 방송사. 예: SBS, KBS, MBN, 유튜브 */
     val broadcaster: String,
-    /** 채널 표기. 예: KBS 2TV, KBS 1TV, MBN·채널S (확인된 경우만) */
+    /** 채널 표기. 예: KBS 2TV, KBS 1TV, MBN·채널S, 성시경 SUNG SI KYUNG (확인된 경우만) */
     val channel: String = "",
     val program: String,
     /** 회차. 예: 4146회 */

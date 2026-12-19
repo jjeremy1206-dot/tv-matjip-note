@@ -25,6 +25,7 @@ fun broadcasterColor(broadcaster: String): Color = when (broadcaster.uppercase()
     "TVN" -> Color(0xFF37474F)
     "채널A" -> Color(0xFFAD1457)
     "EBS" -> Color(0xFFEF6C00)
+    "유튜브" -> Color(0xFFC4302B)
     else -> Color(0xFF5D4037)
 }
 

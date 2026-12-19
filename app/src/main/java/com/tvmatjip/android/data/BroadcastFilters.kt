@@ -133,6 +133,7 @@ object BroadcastFilters {
     fun programShortName(program: String): String = when {
         program.startsWith("2TV ") -> program.removePrefix("2TV ")
         program == "THE 맛있는 녀석들" -> "맛있는 녀석들"
+        program == "성시경의 먹을텐데" -> "먹을텐데"
         else -> program
     }
 
@@ -163,7 +164,7 @@ object BroadcastFilters {
 
     /** 데이터에 있는 방송사 목록. 표시 순서는 SBS·KBS·MBC·MBN·기타 가나다. */
     fun availableBroadcasters(items: List<BroadcastItem>): List<String> {
-        val preferred = listOf("SBS", "KBS", "MBC", "MBN", "TV조선", "tvN", "코미디TV", "채널A", "EBS", "JTBC")
+        val preferred = listOf("SBS", "KBS", "MBC", "MBN", "TV조선", "tvN", "코미디TV", "채널A", "EBS", "JTBC", "유튜브")
         val found = items.map { it.broadcaster }.filter { it.isNotBlank() }.distinct()
         val ordered = preferred.filter { p -> found.any { it.equals(p, ignoreCase = true) } }
         val rest = found.filter { f -> ordered.none { it.equals(f, ignoreCase = true) } }.sorted()
@@ -174,7 +175,7 @@ object BroadcastFilters {
     fun availablePrograms(items: List<BroadcastItem>): List<String> {
         val preferred = listOf(
             "2TV 생생정보", "생방송 투데이", "오늘N", "6시 내고향", "동네 한 바퀴",
-            "생활의 달인", "전현무계획4", "1박 2일 시즌4", "THE 맛있는 녀석들"
+            "생활의 달인", "전현무계획4", "1박 2일 시즌4", "THE 맛있는 녀석들", "성시경의 먹을텐데"
         )
         val found = items.map { it.program }.filter { it.isNotBlank() }.distinct()
         val ordered = preferred.filter { p -> found.any { it.equals(p, ignoreCase = true) } }
