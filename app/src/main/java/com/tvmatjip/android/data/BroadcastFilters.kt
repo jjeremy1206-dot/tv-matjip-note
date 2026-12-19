@@ -134,6 +134,7 @@ object BroadcastFilters {
         program.startsWith("2TV ") -> program.removePrefix("2TV ")
         program == "THE 맛있는 녀석들" -> "맛있는 녀석들"
         program == "성시경의 먹을텐데" -> "먹을텐데"
+        program == "풍자 또간집" -> "또간집"
         else -> program
     }
 
@@ -174,7 +175,7 @@ object BroadcastFilters {
     /** 데이터에 있는 프로그램 목록. 주요 맛집 프로그램을 앞에 두고 나머지는 가나다. */
     fun availablePrograms(items: List<BroadcastItem>): List<String> {
         val preferred = listOf(
-            "2TV 생생정보", "생방송 투데이", "오늘N", "6시 내고향", "동네 한 바퀴",
+            "2TV 생생정보", "생방송 투데이", "풍자 또간집", "오늘N", "6시 내고향", "동네 한 바퀴",
             "생활의 달인", "전현무계획4", "1박 2일 시즌4", "THE 맛있는 녀석들", "성시경의 먹을텐데"
         )
         val found = items.map { it.program }.filter { it.isNotBlank() }.distinct()

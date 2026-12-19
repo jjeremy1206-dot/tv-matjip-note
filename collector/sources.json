@@ -60,6 +60,17 @@
       "sourceName": "성시경 SUNG SI KYUNG 유튜브",
       "url": "https://www.youtube.com/@sungsikyung",
       "note": "유튜브 채널은 자동 수집 대신 collector/inbox/meokeultende-backfill.json 으로 회차·식당을 확인해 넣습니다."
+    },
+    {
+      "id": "youtube-studio-suze-ttoganjip",
+      "enabled": false,
+      "kind": "html",
+      "broadcaster": "유튜브",
+      "channel": "스튜디오 수제",
+      "program": "풍자 또간집",
+      "sourceName": "스튜디오 수제 〈또간집〉 유튜브",
+      "url": "https://www.youtube.com/@STUDIO_SUZE",
+      "note": "유튜브 채널은 자동 수집 대신 collector/inbox/ttoganjip-backfill.json 으로 회차·식당을 확인해 넣습니다."
     }
   ]
 }

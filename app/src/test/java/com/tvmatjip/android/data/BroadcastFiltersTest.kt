@@ -238,9 +238,23 @@ class BroadcastFiltersTest {
     }
 
     @Test
+    fun `풍자 또간집은 생생정보 생방송 투데이 다음 선호 순서에 온다`() {
+        val withTtoganjip = sample + item("t1", "2026-12-18", "유튜브", "풍자 또간집", "오사또해장국", "인천 영종구")
+        val programs = BroadcastFilters.availablePrograms(withTtoganjip)
+        assertEquals(
+            listOf("2TV 생생정보", "생방송 투데이", "풍자 또간집", "동네 한 바퀴", "전현무계획4"),
+            programs
+        )
+        assertEquals(listOf("t1"), BroadcastFilters.byProgram(withTtoganjip, "풍자 또간집").map { it.id })
+        assertEquals(listOf("t1"), BroadcastFilters.byBroadcaster(withTtoganjip, "유튜브").map { it.id })
+    }
+
+    @Test
     fun `칩에 쓰는 프로그램 짧은 이름`() {
         assertEquals("생생정보", BroadcastFilters.programShortName("2TV 생생정보"))
         assertEquals("맛있는 녀석들", BroadcastFilters.programShortName("THE 맛있는 녀석들"))
+        assertEquals("먹을텐데", BroadcastFilters.programShortName("성시경의 먹을텐데"))
+        assertEquals("또간집", BroadcastFilters.programShortName("풍자 또간집"))
         assertEquals("오늘N", BroadcastFilters.programShortName("오늘N"))
         assertEquals("생방송 투데이", BroadcastFilters.programShortName("생방송 투데이"))
     }
