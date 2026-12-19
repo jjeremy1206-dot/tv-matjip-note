@@ -4,6 +4,8 @@ app/build/
 .kotlin/
 .idea/
 local.properties
+*.jks
+*.keystore
 *.iml
 *.hprof
 captures/

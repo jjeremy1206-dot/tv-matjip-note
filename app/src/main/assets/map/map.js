@@ -1,4 +1,4 @@
-/* TV맛집노트 지도 (Leaflet 1.9.4 + OpenStreetMap + MarkerCluster 1.5.3)
+/* TV맛집노트 지도 (Leaflet 1.9.4 + OpenStreetMap France 타일 + MarkerCluster 1.5.3)
  *
  * Kotlin(WebView) 쪽에서 호출하는 전역 함수:
  *   window.setItems(arrayOrJsonString)  — 마커 목록을 통째로 교체하고 전체 범위에 맞춘다
@@ -32,9 +32,15 @@
 
   L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // 타일: OpenStreetMap France(osmfr) — API 키 없이 쓸 수 있는 무료 OSM 타일.
+  // OSM France 정책상 무료 모바일 앱이 앱을 식별하는 User-Agent(WebView 쪽에서
+  // "TVMatjipNote/0.7.1" 를 덧붙임)와 출처 표시를 지키면 사용할 수 있다.
+  // (기존 OpenStreetMap 재단 공개 타일은 앱에서의 대량 사용이 정책상 제한되어 제거함.
+  //  CartoDB Voyager 는 2026-12 현재 API 키가 없으면 빈 "API KEY REQUIRED" 타일만 돌려줌.)
+  L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+    subdomains: ['a', 'b', 'c'],
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Tiles <a href="https://openstreetmap.fr/" target="_blank" rel="noopener">OpenStreetMap France</a>'
   }).addTo(map);
 
   var cluster = L.markerClusterGroup({

@@ -37,9 +37,31 @@ val sharedDebugKeystore: File? = listOfNotNull(
     System.getenv("ANDROID_USER_HOME")?.let { "$it/debug.keystore" }
 ).map { File(it) }.firstOrNull { it.exists() }
 
+// ── 릴리스 업로드 서명 키 ───────────────────────────────────────────────────
+// 우선순위: local.properties (저장소에 올라가지 않음) → 환경변수.
+// 키 정보가 없으면 release 빌드는 기존처럼 서명 없이 만들어진다(디버그 빌드에는 영향 없음).
+//   RELEASE_STORE_FILE=/workspace/.keys/tv-matjip-upload.jks
+//   RELEASE_STORE_PASSWORD=...
+//   RELEASE_KEY_ALIAS=tvmatjip-upload
+//   RELEASE_KEY_PASSWORD=...
+fun signingValue(name: String): String? =
+    localProperty(name)
+        ?: System.getenv(name)?.trim()?.takeIf { it.isNotEmpty() }
+
+val releaseStoreFile: File? = signingValue("RELEASE_STORE_FILE")
+    ?.let { rootProject.file(it) }
+    ?.takeIf { it.exists() }
+val releaseStorePassword: String? = signingValue("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias: String? = signingValue("RELEASE_KEY_ALIAS")
+val releaseKeyPassword: String? = signingValue("RELEASE_KEY_PASSWORD")
+val hasReleaseSigning = releaseStoreFile != null &&
+    !releaseStorePassword.isNullOrEmpty() &&
+    !releaseKeyAlias.isNullOrEmpty() &&
+    !releaseKeyPassword.isNullOrEmpty()
+
 android {
     namespace = "com.tvmatjip.android"
-    compileSdk = 35
+    compileSdk = 36
 
     signingConfigs {
         if (sharedDebugKeystore != null) {
@@ -50,14 +72,22 @@ android {
                 keyPassword = "android"
             }
         }
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword!!
+                keyAlias = releaseKeyAlias!!
+                keyPassword = releaseKeyPassword!!
+            }
+        }
     }
 
     defaultConfig {
         applicationId = "com.tvmatjip.android"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 10
-        versionName = "0.7.0"
+        targetSdk = 36
+        versionCode = 11
+        versionName = "0.7.1"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -77,6 +107,8 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // 업로드 키가 준비돼 있을 때만 릴리스 서명한다.
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 

@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +53,7 @@ import org.json.JSONObject
  * 지도 탭: 전국 방송 맛집 지도.
  *
  * API 키·유료 결제 없이 동작하도록, 앱에 함께 넣은 Leaflet + MarkerCluster 자산
- * (`assets/map.html`, `assets/map/` 폴더의 js·css)을 WebView 로 띄우고 OpenStreetMap 타일을 쓴다.
+ * (`assets/map.html`, `assets/map/` 폴더의 js·css)을 WebView 로 띄우고 OpenStreetMap France(osmfr) 타일을 쓴다.
  * - 상단 토글로 '전체 보기' ↔ '현재 필터 적용'(홈의 날짜·지역·방송사·프로그램 필터)을 바꾼다.
  * - 지역 칩(전국·서울·…)을 누르면 해당 권역으로 지도를 옮긴다.
  * - 마커를 누르면 이름·메뉴·방영일·주소 요약 카드가 뜨고, 상세 보기 / 네이버 지도 / 찜하기가 연결된다.
@@ -220,11 +221,16 @@ fun MapScreen(
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = true
+                        settings.loadsImagesAutomatically = true
                         settings.builtInZoomControls = false
                         settings.displayZoomControls = false
                         settings.setSupportZoom(false)
                         settings.mediaPlaybackRequiresUserGesture = true
-                        settings.userAgentString = settings.userAgentString + " TVMatjipNote/0.7.0"
+                        // 타일 캐시: 서버의 HTTP 캐시 헤더(Cache-Control/Expires)를 따르는 기본 모드.
+                        // (OSM France 타일은 max-age 10일이라 한 번 본 지역은 다시 불러오지 않는다.)
+                        settings.cacheMode = WebSettings.LOAD_DEFAULT
+                        // 지도 타일 서버가 앱을 식별할 수 있도록 우리 앱 이름·버전을 덧붙인다.
+                        settings.userAgentString = settings.userAgentString + " TVMatjipNote/0.7.1"
                         setBackgroundColor(Color.rgb(253, 248, 244))
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(

@@ -3,11 +3,12 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.7.0** (versionCode 10)
-- Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.7.1** (versionCode 11)
+- Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 36 (AGP 8.10.1 · Gradle 8.11.1 · Kotlin 2.0.21)
+- **Play Store 출시 준비(v0.7.1)**: compileSdk·targetSdk 를 36(Android 16)으로 올렸습니다. 지도 타일을 앱 배포가 제한되는 OpenStreetMap 재단 공개 타일에서 **OpenStreetMap France(osmfr)** 무료 타일로 바꾸고(출처 표기 · 앱 식별 User-Agent `TVMatjipNote/0.7.1` · WebView 캐시 `LOAD_DEFAULT`), 저장소 밖 업로드 키(`/workspace/.keys/tv-matjip-upload.jks`)로 서명한 `.aab`(Play App Bundle)를 만듭니다.
 - **새 맛집 알림(v0.7.0)**: 유료 서버·FCM 없이 WorkManager 주기 작업이 매일 밤 21:40(KST) 이후 원격 피드를 확인해, 새 방영일이 올라오면 로컬 알림(NotificationCompat)을 띄웁니다. 설정에서 스위치(기본 ON)·알림 관심 지역·`지금 새 맛집 확인 / 테스트 알림` 버튼을 제공합니다. 알림을 탭하면 그 방영일 목록으로 이동합니다.
 - **지도 위치 안내(v0.7.0)**: 지도 탭 상단에 “일부 위치는 동·구 단위 근사값이라 실제 가게와 차이가 있을 수 있어요” 안내를 넣고, `coordPrecision` 이 `exact` 가 아닌 마커 카드·상세 화면에는 "대략적 위치" 표시를 붙입니다.
-- **지도 탭(v0.6.0)**: 앱에 내장한 **Leaflet 1.9.4 + MarkerCluster 1.5.3** + OpenStreetMap 타일을 `WebView` 로 띄워 전국 방송 맛집을 마커·클러스터로 표시(API 키·유료 결제 없음). `broadcasts.json` 의 위경도(`lat`·`lng`)를 사용합니다.
+- **지도 탭(v0.6.0)**: 앱에 내장한 **Leaflet 1.9.4 + MarkerCluster 1.5.3** + OpenStreetMap France(osmfr) 타일을 `WebView` 로 띄워 전국 방송 맛집을 마커·클러스터로 표시(API 키·유료 결제 없음). `broadcasts.json` 의 위경도(`lat`·`lng`)를 사용합니다.
 - Google AdMob 하단 배너 광고 (`play-services-ads 23.6.0`) — 실 ID 전까지는 Google 공식 테스트 ID
 - 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
   **기본 원격 피드** `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json` 를 내장해
@@ -122,7 +123,7 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 
 ### 지도 탭 (v0.6.0) — 전국 방송 맛집 지도
 - 하단 탭 바: `홈` · **`지도`** · `검색` · `찜` · `설정`
-- **무료 지도**: Android `WebView` + 앱에 내장한 **Leaflet 1.9.4** + **MarkerCluster 1.5.3** (`app/src/main/assets/map.html`, `assets/map/leaflet.js` 등) + OpenStreetMap 타일(`tile.openstreetmap.org`). API 키·유료 결제가 필요 없습니다.
+- **무료 지도**: Android `WebView` + 앱에 내장한 **Leaflet 1.9.4** + **MarkerCluster 1.5.3** (`app/src/main/assets/map.html`, `assets/map/leaflet.js` 등) + **OpenStreetMap France(osmfr) 타일** (`https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png`, 출처 `© OpenStreetMap contributors · Tiles OpenStreetMap France`). API 키·유료 결제가 필요 없습니다. (v0.7.1 에서 재단 공개 타일에서 교체 — 아래 ‘지도 타일’ 메모 참고)
 - 좌표(`lat`·`lng`)가 있는 방송 맛집을 코랄 원형 마커로 표시하고, 가까운 곳은 숫자 클러스터로 묶습니다. 마커·클러스터를 탭하면 확대/펼침.
 - **상단 토글**: `전체 보기` ↔ `현재 필터 적용` — 홈의 날짜·지역·방송사·프로그램 필터를 그대로 적용하고, 적용 중이면 어떤 필터인지 한 줄로 보여 줍니다.
 - **지역 점프 칩**: `전국` `서울` `인천` `경기` `강원` `충청` `전라` `경상` `제주` — 누르면 해당 권역으로 지도를 옮깁니다.
@@ -276,23 +277,33 @@ python3 collector/tests/test_geocode.py           # 지오코더 테스트(네�
 python3 collector/geocode_broadcasts.py --data public/broadcasts.json --out public/broadcasts.json  # 새 주소 좌표 채우기
 ```
 
-이 저장소에서 확인한 결과(2026-12-19, v0.7.0):
+이 저장소에서 확인한 결과(2026-12-19, v0.7.1):
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 22.4MB(22,371,750 bytes), versionCode **10** / versionName **0.7.0** (`aapt2 dump badging` 확인) |
+| Android SDK | `platforms;android-36`(rev 2) · `build-tools;36.0.0` 설치 (`sdkmanager`, `/workspace/.toolchain/sdk`) |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 22.3MB(22,294,803 bytes), versionCode **11** / versionName **0.7.1** / compileSdk **36** / targetSdk **36** (`aapt2 dump badging` 확인) |
 | APK 서명 | `$HOME/.android/debug.keystore`(CN=Android Debug, SHA-256 `6da23e5e…bbb0`) 로 서명(v0.6.0 과 같은 공용 디버그 키) |
-| 단위 테스트 | **83개 통과 / 0 실패** (`./gradlew test` — debug·release 동일: 기존 67개 + `NotificationLogicTest` 12개 + `MapMarkersTest` 근사 정밀도·마커 JSON·안내 문구 3개 + `AssetsFeedTest` coordPrecision 검증 1개) |
-| 알림 매니페스트 | APK 병합 매니페스트에 `android.permission.POST_NOTIFICATIONS` · `MainActivity` `launchMode=singleTop` · `androidx.work.WorkManagerInitializer` 포함, 알림 아이콘 `res/drawable/ic_stat_tv.xml` 포함 |
-| APK 자산 | `assets/map.html` + `assets/map/` 6개 파일(Leaflet 1.9.4·MarkerCluster 1.5.3·map.js·map.css) 포함, `assets/map/map.js` 에 `대략적 위치` 배지 렌더링, `assets/broadcasts.json` 1,687곳 포함 |
-| 수집기·지오코더 테스트 | 기존 그대로(v0.6.0: 수집기 7개 · 지오코더 12개 통과) — 이번 작업에서는 `collector/`·`public/` 를 수정하지 않음 |
-| 산출물 | `downloads/tv-matjip-note-v0.7.0.apk` (이전: `downloads/tv-matjip-note-v0.6.0.apk`) |
+| `:app:bundleRelease` | **BUILD SUCCESSFUL** — `app-release.aab` 15.2MB(15,181,035 bytes), 업로드 키 `CN=TVMatjipNote`(SHA-256 `6C:E9:D5:D0:…:87:50:F7`) 로 서명, `jarsigner -verify` → **jar verified.** |
+| 단위 테스트 | **83개 통과 / 0 실패** (`./gradlew test` — debug·release 각각 실행해 결과 XML 18개 / 테스트 166건 · 실패 0) |
+| 지도 타일 | APK·AAB 안 `assets/map/map.js` 에서 재단 공개 타일 주소가 사라지고 `https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png` 로 교체됨. 앱 User-Agent 를 붙인 타일 요청(서울 z12·z16, 전국 z7 등)이 모두 HTTP 200 PNG 로 내려옴(실제 타일 그림 확인) |
+| 릴리스 서명 설정 | `local.properties` 에 `RELEASE_STORE_FILE/PASSWORD/KEY_ALIAS/KEY_PASSWORD` 가 있으면 `signingConfigs.release` 를 쓰고, 없으면 release 서명 없이 빌드(`:app:signingReport` 로 `Store: null` 확인). 키·비밀번호·`local.properties` 는 `.gitignore` 로 제외 |
+| 산출물 | `downloads/tv-matjip-note-v0.7.1.apk` · `downloads/tv-matjip-note-v0.7.1.aab` (이전: v0.7.0 APK) |
 
 > 메모: 메모리 4GB 환경에서 AdMob SDK 추가 후 `mergeExtDexDebug` 단계가 OS 메모리 부족으로 JVM 이 죽어,
 > `gradle.properties` 의 `org.gradle.jvmargs` 에 `-XX:ActiveProcessorCount=1 -XX:+UseSerialGC -XX:CICompilerCount=2 -Xss512k` 를 더해
-> 네이티브 메모리를 줄였습니다(`-Xmx1024m`, `kotlin.compiler.execution.strategy=in-process`, `org.gradle.workers.max=1`, `--no-daemon` 유지).
+> 네이티브 메모리를 줄였습니다(`kotlin.compiler.execution.strategy=in-process`, `org.gradle.workers.max=1`, `--no-daemon` 유지).
+> v0.7.1 에서 **AGP 8.10.1 + Gradle 8.11.1**(compileSdk 36 지원)로 올린 뒤 `-Xmx1024m` 로는 Kotlin 컴파일 직후 데몬이 메모리 부족으로 사라져
+> 힙을 **`-Xmx1536m` / `-XX:MaxMetaspaceSize=512m`** 로 늘렸고, 같은 4GB 환경에서 debug APK·release AAB·단위 테스트가 모두 성공했습니다.
 > AdMob SDK 는 **23.6.0** — 24.x 이상은 Kotlin metadata 2.1+ 로 컴파일되어 이 프로젝트의 Kotlin 2.0.21 컴파일러가 읽지 못합니다.
 > v0.7.0 에서 추가한 WorkManager 는 **`androidx.work:work-runtime-ktx:2.9.1`** 입니다.
+>
+> **업로드 키(릴리스 서명)** — 2026-12-19 생성, RSA 2048bit, 유효기간 2026-12-19 ~ 2056-12-11(30년).
+> - 키스토어: `/workspace/.keys/tv-matjip-upload.jks` (저장소 밖, 저장소에 커밋하지 않음)
+> - 별칭: `tvmatjip-upload` · 비밀번호 보관: `/workspace/.keys/tv-matjip-upload.txt` (둘 다 chmod 600)
+> - Gradle 은 `local.properties` 의 `RELEASE_STORE_FILE` · `RELEASE_STORE_PASSWORD` · `RELEASE_KEY_ALIAS` · `RELEASE_KEY_PASSWORD`(또는 같은 이름의 환경변수)을 읽습니다.
+> - Play Console **업로드 키 인증서 SHA-256**: `6C:E9:D5:D0:44:C4:94:5F:A0:05:4A:50:AB:7A:C0:5E:EA:BA:75:36:D6:60:B9:77:BB:D7:88:FE:40:87:50:F7` (SHA-1 `6F:E8:2D:5C:24:DE:6F:53:C4:90:DE:E0:A3:9E:37:10:E2:19:85:C6`)
+> - 이 키를 잃어버리면 Play Console 에서 업로드 키 재설정을 요청해야 하므로 안전하게 백업하세요.
 
 ---
 
@@ -307,9 +318,11 @@ python3 collector/geocode_broadcasts.py --data public/broadcasts.json --out publ
 - 지도 좌표는 OpenStreetMap Nominatim 검색 결과입니다. 도로명·번지를 정확히 찾은 곳(`exact`) 외에,
   도로 중심(`street`)·동/읍/면(`dong`)·시군구(`region`)·시도(`sido`) 중심점으로 대신 대응한 곳이 있어
   실제 가게 위치와 수십~수 km 차이가 날 수 있습니다. 정확한 위치는 마커 카드의 `네이버 지도` 버튼으로 확인하세요.
-- 지도 타일은 OpenStreetMap 공개 타일(`tile.openstreetmap.org`)을 불러오므로 지도 화면은 인터넷이 필요합니다.
-  (데이터 자체와 목록·검색·찜은 오프라인에서도 동작) OpenStreetMap 공개 타일은 대량 사용이 제한되어 있어
-  앱을 상용 배포할 때는 자체 타일·유료 지도 API 로 바꾸는 것을 권장합니다.
+- 지도 타일은 **OpenStreetMap France(osmfr)** 타일(`https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png`)을 불러오므로 지도 화면은 인터넷이 필요합니다.
+  (데이터 자체와 목록·검색·찜은 오프라인에서도 동작) OSM France 정책은 **무료·비영리 앱**에서 출처 표시, 앱을 식별하는 User-Agent(`TVMatjipNote/0.7.1`), 서버 캐시 헤더 준수를 조건으로 무료 사용을 허용합니다.
+  지도 WebView 는 `LOAD_DEFAULT` 캐시로 타일을 기기에 캐시합니다(서버 응답 `Cache-Control: max-age=864000`, 약 10일).
+  앱은 무료이지만 AdMob 배너 광고가 붙어 있어, **실제 광고 ID 로 수익을 내는 단계**에서는 OSM France 의 비영리 조건을 다시 확인하거나 유료·키 발급 타일(예: MapTiler·Stadia·Geoapify 무료 티어)로 옮기는 것을 검토하세요.
+  (CartoDB Voyager 는 2026-12 기준 API 키 없이 요청하면 빈 “API KEY REQUIRED” 타일만 반환해 사용하지 않았습니다. OpenStreetMap 재단 공개 타일은 앱에서 직접 타일을 내려받는 용도가 정책상 허용되지 않아 v0.7.1 에서 제거했습니다.)
 - 매일 밤 새 맛집 알림은 **로컬 WorkManager 작업**이라 정확한 시각(21:40 정각) 보장은 없습니다. Android 의 배터리 최적화(Doze)에 따라 몇십 분~몇 시간 늦게 울릴 수 있고, 기기 절전/앱 강제 종료 상태에서는 다음에 기기가 깨어난 뒤에 울립니다. 알림을 받으려면 기기 인터넷과 앱 알림 권한(`POST_NOTIFICATIONS`)이 있어야 합니다.
 - `coordPrecision` 값이 없는 항목(정밀도 필드 이전 피드)에는 개별 `대략적 위치` 배지가 붙지 않고 안내 배너만 보입니다. 피드에 정밀도가 들어오면 앱 수정 없이 자동으로 배지가 표시됩니다.
 - 앱은 프로토타입이라 로그인·서버 푸시·리뷰 작성 기능이 없습니다. 데이터만 원격으로 갱신합니다.
