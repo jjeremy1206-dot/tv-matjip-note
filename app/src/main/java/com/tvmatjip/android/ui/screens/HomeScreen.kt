@@ -231,6 +231,24 @@ fun HomeScreen(
             )
         }
 
+        // 미쉐린 탭 상단 비공식 면책 안내(v0.8.1): 미쉐린 가이드와 제휴·관계가 없음을 알린다.
+        if (michelinMode) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            ) {
+                Text(
+                    text = "본 앱은 미쉐린 가이드(MICHELIN Guide)와 제휴·관련 없는 비공식 정보 앱입니다.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
+
         // 목록/빈 화면은 배너 위의 남은 공간만 차지한다(weight(1f)) → 배너가 콘텐츠를 가리지 않는다.
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (items.isEmpty()) {

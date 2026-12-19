@@ -299,6 +299,16 @@ fun SettingsScreen(
             }
         }
 
+        SettingsCard(title = "미쉐린 가이드 안내") {
+            Text(
+                text = "본 앱은 미쉐린 가이드(MICHELIN Guide)와 제휴·관련 없는 비공식 정보 앱입니다. " +
+                    "미쉐린 등급·선정 정보는 2026 미쉐린 가이드 서울·부산 공개 발표를 사실대로 정리한 것이며, " +
+                    "가이드의 공식 설명·사진·평가는 사용하지 않습니다. 선정·영업 정보는 달라질 수 있으니 방문 전 확인하세요.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
         SettingsCard(title = "정보 원칙") {
             Text(
                 text = "방송사·프로그램·방영일·상호·주소·대표 메뉴 같은 사실 정보만 담고, " +
