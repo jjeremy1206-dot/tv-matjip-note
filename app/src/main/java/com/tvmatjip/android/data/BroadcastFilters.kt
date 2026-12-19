@@ -176,7 +176,7 @@ object BroadcastFilters {
     fun availablePrograms(items: List<BroadcastItem>): List<String> {
         val preferred = listOf(
             "2TV 생생정보", "생방송 투데이", "풍자 또간집", "오늘N", "6시 내고향", "동네 한 바퀴",
-            "생활의 달인", "전현무계획4", "1박 2일 시즌4", "THE 맛있는 녀석들", "성시경의 먹을텐데"
+            "생활의 달인", "전현무계획4", "1박 2일 시즌4", "THE 맛있는 녀석들", "성시경의 먹을텐데", "쯔양"
         )
         val found = items.map { it.program }.filter { it.isNotBlank() }.distinct()
         val ordered = preferred.filter { p -> found.any { it.equals(p, ignoreCase = true) } }

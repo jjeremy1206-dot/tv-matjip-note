@@ -71,6 +71,17 @@
       "sourceName": "스튜디오 수제 〈또간집〉 유튜브",
       "url": "https://www.youtube.com/@STUDIO_SUZE",
       "note": "유튜브 채널은 자동 수집 대신 collector/inbox/ttoganjip-backfill.json 으로 회차·식당을 확인해 넣습니다."
+    },
+    {
+      "id": "youtube-tzuyang",
+      "enabled": false,
+      "kind": "html",
+      "broadcaster": "유튜브",
+      "channel": "tzuyang쯔양",
+      "program": "쯔양",
+      "sourceName": "tzuyang쯔양 유튜브",
+      "url": "https://www.youtube.com/@tzuyang6145",
+      "note": "유튜브 채널은 자동 수집 대신 collector/inbox/tzuyang-backfill.json 으로 회차·식당을 확인해 넣습니다."
     }
   ]
 }

@@ -250,6 +250,23 @@ class BroadcastFiltersTest {
     }
 
     @Test
+    fun `쯔양은 또간집 먹을텐데 다음 선호 순서에 온다`() {
+        val withTzuyang = sample + item("z1", "2026-12-18", "유튜브", "쯔양", "이삭손칼국수", "서울 중구") +
+            item("z2", "2026-12-16", "유튜브", "쯔양", "금문왕손짜장", "경북 상주시") +
+            item("z3", "2026-12-15", "유튜브", "성시경의 먹을텐데", "먹을텐데집", "서울 마포구") +
+            item("z4", "2026-12-14", "유튜브", "풍자 또간집", "또간집집", "서울 강남구")
+        val programs = BroadcastFilters.availablePrograms(withTzuyang)
+        assertEquals(
+            listOf("2TV 생생정보", "생방송 투데이", "풍자 또간집", "동네 한 바퀴", "전현무계획4", "성시경의 먹을텐데", "쯔양"),
+            programs
+        )
+        assertTrue(programs.indexOf("쯔양") > programs.indexOf("풍자 또간집"))
+        assertTrue(programs.indexOf("쯔양") > programs.indexOf("성시경의 먹을텐데"))
+        assertEquals(listOf("z1", "z2"), BroadcastFilters.byProgram(withTzuyang, "쯔양").map { it.id })
+        assertEquals(listOf("z1", "z2"), BroadcastFilters.byBroadcaster(withTzuyang, "유튜브").filter { it.program == "쯔양" }.map { it.id })
+    }
+
+    @Test
     fun `칩에 쓰는 프로그램 짧은 이름`() {
         assertEquals("생생정보", BroadcastFilters.programShortName("2TV 생생정보"))
         assertEquals("맛있는 녀석들", BroadcastFilters.programShortName("THE 맛있는 녀석들"))
@@ -257,6 +274,7 @@ class BroadcastFiltersTest {
         assertEquals("또간집", BroadcastFilters.programShortName("풍자 또간집"))
         assertEquals("오늘N", BroadcastFilters.programShortName("오늘N"))
         assertEquals("생방송 투데이", BroadcastFilters.programShortName("생방송 투데이"))
+        assertEquals("쯔양", BroadcastFilters.programShortName("쯔양"))
     }
 
     @Test
