@@ -47,7 +47,13 @@ data class BroadcastItem(
     /** 지도 표시용 위도. 주소 좌표를 찾지 못한 항목은 null(지도에 표시하지 않는다). */
     val lat: Double? = null,
     /** 지도 표시용 경도. */
-    val lng: Double? = null
+    val lng: Double? = null,
+    /**
+     * 좌표 정밀도(v0.7.0, 선택). 수집기 지오코딩 결과로 `exact`(번지·건물) · `street`(도로 중심) ·
+     * `dong`(동·읍·면) · `region`(시군구) · `sido`(시도) 등이 온다. 값이 없으면 빈 문자열.
+     * `exact` 가 아니면 지도 카드와 상세 화면에 "대략적 위치" 표시를 붙인다.
+     */
+    val coordPrecision: String = ""
 )
 
 /**

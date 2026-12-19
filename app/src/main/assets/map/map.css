@@ -105,6 +105,22 @@ html, body {
   color: #6F5E58;
   margin-bottom: 4px;
 }
+/* 좌표가 정확한 번지가 아니라 동·구·시 단위 근사값일 때 붙는 가벼운 표시 */
+.tv-approx {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8A5A00;
+  background: #FFF1CC;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-bottom: 4px;
+}
+.tv-approx span {
+  font-weight: 400;
+  color: #8A6A2A;
+  margin-left: 4px;
+}
 .tv-menu {
   font-size: 12px;
   margin: 4px 0 2px;

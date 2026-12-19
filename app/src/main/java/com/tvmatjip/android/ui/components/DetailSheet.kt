@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
+import com.tvmatjip.android.data.MapMarkers
 import com.tvmatjip.android.util.Links
 
 /** 상세 보기 시트: 방송 정보 + 주소/전화 + 지도 3종 + 출처 + 찜. */
@@ -155,6 +156,13 @@ fun DetailSheet(
                         Text("주소", style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(item.address, style = MaterialTheme.typography.bodyMedium)
+                        if (MapMarkers.isApproximatePrecision(item.coordPrecision)) {
+                            Text(
+                                text = "📍 ${MapMarkers.APPROXIMATE_LABEL} · 동·구 단위 근사 좌표라 실제 가게와 차이가 있을 수 있어요",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     TextButton(onClick = {
                         val copied = Links.copy(context, item.address, "주소")

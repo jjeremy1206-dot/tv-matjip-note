@@ -67,6 +67,12 @@
     return Number(m[2]) + '.' + m[3] + ' (' + wd + ')';
   }
 
+  // 좌표 정밀도가 exact 가 아니면(동·구·시 단위 등) 대략적 위치 표시를 붙인다.
+  function isApproxPrecision(precision) {
+    var p = String(precision == null ? '' : precision).trim().toLowerCase();
+    return p !== '' && p !== 'exact' && p !== 'none' && p !== 'unknown';
+  }
+
   function pinIcon(fav) {
     return L.divIcon({
       className: 'tv-pin-wrap',
@@ -84,6 +90,9 @@
     html += '<div class="tv-badge">' + esc(meta || '방송 맛집') + '</div>';
     html += '<div class="tv-title">' + esc(m.name) + '</div>';
     if (sub) html += '<div class="tv-sub">' + esc(sub) + '</div>';
+    if (isApproxPrecision(m.coordPrecision)) {
+      html += '<div class="tv-approx">📍 대략적 위치<span>동·구 단위 근사값</span></div>';
+    }
     if (m.menu) html += '<div class="tv-menu">🍽 ' + esc(m.menu) + '</div>';
     if (m.address) html += '<div class="tv-addr">' + esc(m.address) + '</div>';
     html += '<div class="tv-actions">';

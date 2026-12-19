@@ -21,7 +21,9 @@ data class MapMarker(
     val broadcaster: String = "",
     val program: String = "",
     val region: String = "",
-    val fav: Boolean = false
+    val fav: Boolean = false,
+    /** 좌표 정밀도(exact·street·dong·region·sido…). 팝업 카드의 "대략적 위치" 표시에 쓴다. */
+    val coordPrecision: String = ""
 )
 
 /** 지도 화면 상단의 '지역 점프' 칩 하나. */
@@ -66,6 +68,20 @@ object MapMarkers {
 
     fun hasValidCoord(item: BroadcastItem): Boolean = hasValidCoord(item.lat, item.lng)
 
+    /**
+     * 좌표가 정확한 번지·건물(`exact`)이 아니라 근사값인지 판단한다.
+     * `dong`·`region`·`sido`(동·구·시 단위)와 `street`(도로 중심)는 실제 가게와 차이가 있을 수 있고,
+     * 정밀도 값이 없거나 `none` 이면 모르는 값이므로 표시를 붙이지 않는다.
+     */
+    fun isApproximatePrecision(precision: String?): Boolean {
+        val p = precision?.trim()?.lowercase().orEmpty()
+        if (p.isEmpty()) return false
+        return p != "exact" && p != "none" && p != "unknown"
+    }
+
+    const val APPROXIMATE_LABEL = "대략적 위치"
+    const val APPROXIMATE_NOTICE = "📍 일부 위치는 동·구 단위 근사값이라 실제 가게와 차이가 있을 수 있어요"
+
     /** 좌표가 있는 항목만 마커로 바꾼다. 순서는 입력 순서를 유지한다. */
     fun fromItems(items: List<BroadcastItem>, favorites: Set<String> = emptySet()): List<MapMarker> =
         items.mapNotNull { item ->
@@ -83,7 +99,8 @@ object MapMarkers {
                 broadcaster = item.broadcaster,
                 program = item.program,
                 region = item.region,
-                fav = favorites.contains(item.id)
+                fav = favorites.contains(item.id),
+                coordPrecision = item.coordPrecision
             )
         }
 

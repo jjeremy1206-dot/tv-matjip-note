@@ -12,6 +12,10 @@ import com.tvmatjip.android.data.BroadcastFeed
 import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
 import com.tvmatjip.android.data.BroadcastRepository
+import com.tvmatjip.android.notify.NewBroadcastNotifier
+import com.tvmatjip.android.notify.NewBroadcastScheduler
+import com.tvmatjip.android.notify.NotificationLogic
+import com.tvmatjip.android.notify.NotificationPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,6 +65,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var favorites by mutableStateOf(prefs.getStringSet(KEY_FAVORITES, emptySet())?.toSet() ?: emptySet())
         private set
 
+    // ── 새 맛집 알림 설정 (v0.7.0) ────────────────────────────────
+
+    /** 매일 밤 새 맛집 알림 스위치(기본 ON). */
+    var notificationsEnabled by mutableStateOf(NotificationPrefs.isEnabled(application))
+        private set
+
+    /** 설정에서 고른 알림 관심 지역. 아직 고르지 않았으면 null(→ 현재 지역 필터 또는 전체). */
+    var notificationRegionChoice by mutableStateOf(NotificationPrefs.region(application))
+        private set
+
+    /** 화면에 보여 줄 유효 관심 지역: 저장된 선택 → 현재 홈 지역 필터 → 전체. */
+    val notificationRegion: String
+        get() = notificationRegionChoice ?: selectedRegion ?: NotificationLogic.REGION_ALL
+
+    /** 설정의 '지금 새 맛집 확인 / 테스트 알림' 진행 중 여부. */
+    var notificationChecking by mutableStateOf(false)
+        private set
+
+    /** 알림을 탭해 열었을 때 이동할 방영일. 피드가 아직 안 읽혔으면 읽힌 뒤로 미룬다. */
+    private var pendingOpenDate: String? = null
+
     init {
         // 1,687곳(약 1.8MB JSON)을 첫 화면에서 바로 읽으면 멈칫할 수 있어 읽기·파싱은 IO 스레드에서 한다.
         viewModelScope.launch {
@@ -84,6 +109,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 feed = cached
                 dataSource = DataSource.REMOTE_CACHE
                 fetchedAtMillis = prefs.getLong(KEY_FETCHED_AT, 0L)
+                applyPendingOpenDate()
                 return
             }
         }
@@ -92,6 +118,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             .onSuccess {
                 feed = it
                 dataSource = DataSource.ASSET
+                applyPendingOpenDate()
             }
             .onFailure {
                 message = "내장 방송 데이터를 읽지 못했습니다: ${it.message}"
@@ -128,6 +155,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     selectedRegion = selectedRegion?.takeIf { label ->
                         BroadcastFilters.availableRegions(fetched.items).contains(label)
                     }
+                    applyPendingOpenDate()
                     message = "최신 방송 데이터 ${fetched.items.size}곳을 받았습니다.".takeIf { showResultMessage }
                 }
                 .onFailure { error ->
@@ -285,6 +313,77 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val current = message
         message = null
         return current
+    }
+
+    // ── 새 맛집 알림 (v0.7.0) ──────────────────────────────────────
+
+    /**
+     * 알림을 탭해 들어왔을 때 그 방영일 목록으로 이동한다.
+     * 피드가 아직 읽히지 않았으면 읽힌 뒤에 적용한다. 다른 필터는 풀어 그 날짜 맛집을 모두 보여 준다.
+     */
+    fun openDateFromNotification(dateIso: String) {
+        pendingOpenDate = dateIso
+        applyPendingOpenDate()
+    }
+
+    private fun applyPendingOpenDate() {
+        val requested = pendingOpenDate ?: return
+        if (feed.items.isEmpty()) return
+        val dates = dateOptions
+        val target = if (dates.contains(requested)) requested else dates.firstOrNull()
+        pendingOpenDate = null
+        if (target == null) return
+        selectedRegion = null
+        broadcaster = null
+        selectedProgram = null
+        selectedDate = target
+        message = "${BroadcastFilters.dateChipLabel(target)} 방영 맛집 ${dateCounts[target] ?: 0}곳을 열었습니다."
+    }
+
+    fun updateNotificationsEnabled(enabled: Boolean) {
+        notificationsEnabled = enabled
+        NotificationPrefs.setEnabled(getApplication(), enabled)
+        if (enabled) NewBroadcastScheduler.schedule(getApplication())
+        else NewBroadcastScheduler.cancel(getApplication())
+    }
+
+    /** 설정 화면을 열었을 때, 아직 고른 적이 없으면 현재 홈 지역 필터(또는 전체)를 기본값으로 저장한다. */
+    fun initNotificationRegionFromFilterIfUnset() {
+        if (notificationRegionChoice == null) {
+            val initial = selectedRegion ?: NotificationLogic.REGION_ALL
+            notificationRegionChoice = initial
+            NotificationPrefs.setRegion(getApplication(), initial)
+        }
+    }
+
+    fun setNotificationRegion(region: String) {
+        val value = if (region.isBlank()) NotificationLogic.REGION_ALL else region
+        notificationRegionChoice = value
+        NotificationPrefs.setRegion(getApplication(), value)
+    }
+
+    /** 설정의 '지금 새 맛집 확인 / 테스트 알림' 버튼: 지금 원격 피드를 확인하고 알림을 한 번 띄워 본다. */
+    fun runNotificationCheck(onResult: (String) -> Unit) {
+        if (notificationChecking) return
+        notificationChecking = true
+        viewModelScope.launch {
+            val result = runCatching {
+                NewBroadcastNotifier.check(getApplication(), forceTest = true)
+            }.getOrElse { error ->
+                NewBroadcastNotifier.CheckResult(
+                    notified = false,
+                    networkError = true,
+                    isNewDate = false,
+                    date = null,
+                    title = null,
+                    message = "새 맛집 확인 중 오류가 발생했어요(${error.message ?: "알 수 없음"})."
+                )
+            }
+            notificationChecking = false
+            // 새 방영일이 있었다면 화면 피드도 최신으로 맞춘다.
+            if (result.isNewDate && result.date != null) refresh(showResultMessage = false)
+            onResult(result.message)
+        }
     }
 
     companion object {

@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -184,6 +186,28 @@ fun MapScreen(
             )
         }
 
+        // 위치 근사값 안내(v0.7.0): 동·구·시 단위 폴백 좌표가 섞여 있어 지도만 보고 정확한 위치로 오해하지 않게 한다.
+        if (markers.isNotEmpty()) {
+            val approxCount = sourceItems.count {
+                MapMarkers.hasValidCoord(it) && MapMarkers.isApproximatePrecision(it.coordPrecision)
+            }
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f)
+            ) {
+                Text(
+                    text = MapMarkers.APPROXIMATE_NOTICE +
+                        if (approxCount > 0) " (${approxCount}곳 대략적 위치)" else "",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
+
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
@@ -200,7 +224,7 @@ fun MapScreen(
                         settings.displayZoomControls = false
                         settings.setSupportZoom(false)
                         settings.mediaPlaybackRequiresUserGesture = true
-                        settings.userAgentString = settings.userAgentString + " TVMatjipNote/0.6.0"
+                        settings.userAgentString = settings.userAgentString + " TVMatjipNote/0.7.0"
                         setBackgroundColor(Color.rgb(253, 248, 244))
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(

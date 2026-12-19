@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
@@ -38,12 +40,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvmatjip.android.R
 import com.tvmatjip.android.data.BroadcastItem
+import com.tvmatjip.android.notify.NewBroadcastNotifier
+import com.tvmatjip.android.notify.NotificationPrefs
 import com.tvmatjip.android.ui.components.DetailSheet
 import com.tvmatjip.android.ui.screens.FavoritesScreen
 import com.tvmatjip.android.ui.screens.HomeScreen
@@ -56,11 +61,39 @@ private data class TabItem(val label: String, val icon: androidx.compose.ui.grap
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TvMatjipApp(viewModel: AppViewModel = viewModel()) {
+fun TvMatjipApp(
+    viewModel: AppViewModel = viewModel(),
+    openDate: String? = null,
+    onOpenDateConsumed: () -> Unit = {}
+) {
     var tabIndex by rememberSaveable { mutableIntStateOf(0) }
     var detailItem by remember { mutableStateOf<BroadcastItem?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    // Android 13+ 알림 권한: 기본 ON 인 '매일 밤 새 맛집 알림'이 바로 동작하도록 첫 실행에 한 번만 묻는다.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* 거부해도 앱은 그대로 쓸 수 있다. 설정 화면에서 다시 요청할 수 있다. */ }
+    LaunchedEffect(Unit) {
+        if (NotificationPrefs.isEnabled(context) &&
+            NewBroadcastNotifier.needsRuntimePermission(context) &&
+            !NotificationPrefs.wasPermissionAsked(context)
+        ) {
+            NotificationPrefs.setPermissionAsked(context)
+            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // 알림을 탭해 열렸을 때: 홈 탭으로 가서 그 방영일 목록을 보여 준다.
+    LaunchedEffect(openDate) {
+        if (openDate != null) {
+            tabIndex = 0
+            viewModel.openDateFromNotification(openDate)
+            onOpenDateConsumed()
+        }
+    }
 
     val pendingMessage = viewModel.message
     LaunchedEffect(pendingMessage) {

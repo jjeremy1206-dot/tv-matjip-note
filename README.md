@@ -3,8 +3,10 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.6.0** (versionCode 9)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.7.0** (versionCode 10)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 35
+- **새 맛집 알림(v0.7.0)**: 유료 서버·FCM 없이 WorkManager 주기 작업이 매일 밤 21:40(KST) 이후 원격 피드를 확인해, 새 방영일이 올라오면 로컬 알림(NotificationCompat)을 띄웁니다. 설정에서 스위치(기본 ON)·알림 관심 지역·`지금 새 맛집 확인 / 테스트 알림` 버튼을 제공합니다. 알림을 탭하면 그 방영일 목록으로 이동합니다.
+- **지도 위치 안내(v0.7.0)**: 지도 탭 상단에 “일부 위치는 동·구 단위 근사값이라 실제 가게와 차이가 있을 수 있어요” 안내를 넣고, `coordPrecision` 이 `exact` 가 아닌 마커 카드·상세 화면에는 "대략적 위치" 표시를 붙입니다.
 - **지도 탭(v0.6.0)**: 앱에 내장한 **Leaflet 1.9.4 + MarkerCluster 1.5.3** + OpenStreetMap 타일을 `WebView` 로 띄워 전국 방송 맛집을 마커·클러스터로 표시(API 키·유료 결제 없음). `broadcasts.json` 의 위경도(`lat`·`lng`)를 사용합니다.
 - Google AdMob 하단 배너 광고 (`play-services-ads 23.6.0`) — 실 ID 전까지는 Google 공식 테스트 ID
 - 방송 데이터는 코드에 넣지 않고 `app/src/main/assets/broadcasts.json` 에서 읽고,
@@ -131,6 +133,7 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 - 좌표를 찾지 못한 항목은 지도에 표시하지 않고 그 수를 안내합니다(목록·검색·찜 화면에는 그대로 보임).
 - 외부 링크(© OpenStreetMap 등)는 WebView 안에서 열지 않고 기본 브라우저로 넘깁니다.
 - 좌표 데이터: 1,687곳 중 **1,687곳 전부** 확보 (정확한 번지·건물 420 · 도로 중심 755 · 동·읍·면 129 · 시군구 379 · 시도 4) — 수집기 안내는 `collector/README.md`, 주소별 정밀도는 `collector/geocode_cache.json`.
+- **위치 근사값 안내 (v0.7.0)**: 지도 위 상단에 `📍 일부 위치는 동·구 단위 근사값이라 실제 가게와 차이가 있을 수 있어요` 안내 배너를 항상 보여 주고(근사 좌표가 있으면 `(N곳 대략적 위치)` 를 덧붙임), 마커 요약 카드에서는 `coordPrecision` 이 `exact` 가 아닌 경우(예: `street`·`dong`·`region`·`sido`)에 연노랑 `📍 대략적 위치 · 동·구 단위 근사값` 배지를 붙입니다. 앱의 상세 화면 주소 아래에도 같은 안내가 나옵니다. 정밀도 값이 없으면 모르는 값이므로 표시를 붙이지 않습니다.
 
 ### 검색 탭
 - 가게명·지역·메뉴·프로그램·코너·주소를 한 번에 검색 (대소문자 무시) + 방송사·프로그램·지역 필터 동시 적용
@@ -141,6 +144,11 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
 
 ### 설정 탭 — 원격 JSON 동기화
 - **데이터 상태**: 출처(내장/원격 캐시/방금 갱신), 마지막 갱신 시각, 수집 건수, 수록 방영일
+- **매일 밤 새 맛집 알림 (v0.7.0)** — 설정 화면 맨 위 카드:
+  - **매일 밤 새 맛집 알림** 스위치: 기본 **ON**. 끄면 예약된 WorkManager 작업을 취소하고, 켜면 다시 예약합니다(Android 13+ 에서 권한이 없으면 켜는 순간 `POST_NOTIFICATIONS` 권한을 요청).
+  - **알림 관심 지역**: `전체` · `서울` · `인천` · `경기` · `강원` · `충청` · `전라` · `경상` · `제주` 칩. 처음 설정을 열 때 값이 없으면 그때의 홈 지역 필터(없으면 `전체`)를 기본값으로 저장합니다.
+  - **지금 새 맛집 확인 / 테스트 알림** 버튼: 지금 바로 원격 피드를 확인해서 알림을 한 번 띄워 보여 줍니다. 새 방영일이 있으면 실제 새 맛집 알림으로 보내고(마지막 알림 날짜도 기록), 새 방영일이 없으면 최신 방영일 기준 테스트 알림을 띄웁니다(기록은 그대로).
+  - 알림 권한이 없으면 카드에 경고와 `알림 권한 허용`(또는 `기기 알림 설정 열기`) 버튼을 보여 줍니다.
 - **원격 JSON 피드 주소**: 앱에 기본값(`https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json`)이 들어 있어 따로 입력하지 않아도 됩니다.
   - 앱을 열면 조용히(스낵바 없이) 최신 피드를 확인하고, 새로고침 버튼을 누르면 결과를 스낵바로도 알려 줍니다.
   - `저장 후 새로고침` / `기본 피드 주소로 되돌리기` / `원격 주소 지우고 내장 데이터로 되돌리기`
@@ -160,6 +168,19 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
   3. 위가 모두 비어 있으면 **Google 공식 테스트 ID** 기본값: 앱 `ca-app-pub-3940256099942544~3347511713`, 배너 `ca-app-pub-3940256099942544/6300978111`
 - `./gradlew :app:generateDebugBuildConfig` 후 `app/build/generated/source/buildConfig/debug/com/tvmatjip/android/BuildConfig.java` 의 `ADMOB_APP_ID`/`ADMOB_BANNER_ID` 와 APK 매니페스트의 `com.google.android.gms.ads.APPLICATION_ID` 로 반영 여부를 확인할 수 있습니다.
 - Play Store 출시 자료는 `store/` 폴더에 정리했습니다(`store/store-listing-ko.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png`, 생성 스크립트 `store/make_store_graphics.py`).
+
+### 매일 밤 새 맛집 로컬 알림 (v0.7.0)
+- **무료·서버 없음**: FCM·유료 푸시 서버 없이 기기의 **WorkManager 주기 작업**(`PeriodicWorkRequest`, 24시간 간격)이 백그라운드에서 기본 원격 피드 `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json`(설정에서 바꾼 주소가 있으면 그 주소)를 조회합니다.
+- **예약**: 다음 `21:40(KST)` 까지의 초기 지연을 계산해 `enqueueUniquePeriodicWork("daily_new_broadcasts", ExistingPeriodicWorkPolicy.KEEP)` 로 예약합니다. 앱을 열 때(`MainActivity.onCreate`)와 설정 스위치를 켤 때 확인하고, 스위치를 끄면 `cancelUniqueWork` 합니다. KST 기준이라 기기 시간대와 무관합니다.
+- **중복 방지**: `SharedPreferences("tvmatjip_prefs")` 의 `last_notified_date` 와 피드의 최신 방영일(`airDate` 최대값)을 비교해, 최신 방영일이 더 뒤일 때만 알림을 띄우고 `last_notified_date` 를 갱신합니다. 같은 날짜는 두 번 알리지 않습니다.
+- **알림 문구** (`NotificationLogic.build`, 단위 테스트 대상):
+  - 관심 지역이 있으면: `오늘 방송된 인천 맛집 3곳 (전체 17곳)` (그 지역 방송분이 없으면 `오늘 방송된 제주 맛집은 없어요 (전체 17곳)`)
+  - 전체면: `오늘 방송된 TV 맛집 17곳이 올라왔어요`
+  - 본문: `대표: 성수족발 · 진미평양냉면 · 우래옥 외 14곳` (중복 상호 제거, 앞 3곳 + `외 N곳`)
+  - 최신 방영일이 오늘이 아니면 `오늘` 대신 `12.18 (금) 방송된 …` 처럼 날짜 라벨을 씁니다.
+- **탭 동작**: 알림의 `PendingIntent` 는 `MainActivity` 에 `EXTRA_OPEN_DATE`(방영일)를 넘기며, 앱이 열리면 **홈 탭** 으로 이동해 그 방영일 목록을 보여 주고 다른 필터(지역·방송사·프로그램)는 풉니다. 앱이 이미 떠 있으면 `singleTop` + `onNewIntent` 로 같은 동작을 합니다. 피드를 아직 읽기 전에 열렸으면 피드를 읽은 뒤에 이동합니다.
+- **Android 13+ 권한**: `AndroidManifest.xml` 에 `POST_NOTIFICATIONS` 를 선언하고, 첫 실행에서 알림이 기본 ON 상태이므로 **한 번만** 런타임 권한을 묻습니다(`notif_permission_asked` 기록). 설정 화면에서도 권한이 없으면 다시 요청할 수 있습니다.
+- **파일**: `notify/NotificationContent.kt`(순수 문구·중복 방지·예약 시각 계산) · `notify/NotificationPrefs.kt` · `notify/NewBroadcastNotifier.kt`(채널·권한·알림 표시·확인) · `notify/NewBroadcastWorker.kt`(WorkManager 작업·예약) · `res/drawable/ic_stat_tv.xml`(상태바 흰 TV 아이콘).
 
 ### 앱 아이콘·브랜드 (v0.3.2)
 - 굵은 3D 로고(`downloads/tv-matjip-logo-bold-1.png`, 전면 코랄 오렌지 그라데이션 + 중앙 흰 TV·짙은 화면·큰 포크/숟가락)를 앱 아이콘으로 적용했습니다.
@@ -181,11 +202,15 @@ tv-matjip-android/
 │   ├── assets/map.html                      # 지도 WebView 페이지(Leaflet + MarkerCluster 로컬 자산)
 │   ├── assets/map/                          # leaflet.js·css, leaflet.markercluster.js·css, map.js, map.css
 │   ├── java/com/tvmatjip/android/
-│   │   ├── MainActivity.kt
+│   │   ├── MainActivity.kt                  # 알림 PendingIntent(EXTRA_OPEN_DATE) 수신·알림 작업 예약
 │   │   ├── ads/AdsConfig.kt                 # AdMob 앱·배너 ID, 테스트 ID 판별·형식 검사
-│   │   ├── data/BroadcastItem.kt            # @Serializable 모델(BroadcastItem, BroadcastFeed, blogUrl, lat·lng)
+│   │   ├── notify/NotificationContent.kt    # 알림 문구 포맷·중복 방지·21:40 KST 예약 지연 계산 (테스트 대상)
+│   │   ├── notify/NotificationPrefs.kt      # notif_enabled · notif_region · last_notified_date
+│   │   ├── notify/NewBroadcastNotifier.kt   # 알림 채널·POST_NOTIFICATIONS 권한·알림 표시·원격 확인
+│   │   ├── notify/NewBroadcastWorker.kt     # WorkManager 주기 작업(daily_new_broadcasts)·예약/취소
+│   │   ├── data/BroadcastItem.kt            # @Serializable 모델(BroadcastItem, BroadcastFeed, blogUrl, lat·lng, coordPrecision)
 │   │   ├── data/BroadcastFilters.kt         # 날짜·방송사·프로그램·지역(권역)·검색·정렬 (순수 로직, 테스트 대상)
-│   │   ├── data/MapMarker.kt                # 지도 마커 모델·좌표 검증·JSON 인코딩·지역 점프 좌표 (테스트 대상)
+│   │   ├── data/MapMarker.kt                # 지도 마커 모델·좌표 검증·근사 정밀도 판정·JSON 인코딩·지역 점프 좌표 (테스트 대상)
 │   │   ├── data/BroadcastRepository.kt      # assets 로드, 원격 캐시, 폴백
 │   │   ├── data/RemoteFeedLoader.kt         # 원격 HTTP 다운로드(Context 무관, 테스트 대상)
 │   │   ├── ui/AppViewModel.kt               # 상태(피드·날짜/방송사/프로그램 필터·찜·원격URL·메시지·id 색인)
@@ -195,6 +220,7 @@ tv-matjip-android/
 │   │   └── util/Links.kt                    # 전화·지도·블로그 검색·클립보드
 │   └── res/                                 # 테마, 앱 아이콘(적응형 PNG: 그라데이션 배경 + 로고 전경, 레거시 mipmap PNG)
 ├── app/src/test/java/.../data/              # BroadcastFilters/AssetsFeed/MapMarkers/RemoteFeedLoader 테스트
+├── app/src/test/java/.../notify/NotificationLogicTest.kt  # 알림 문구·지역 카운트·중복 방지·예약 시각 테스트(12개)
 ├── app/src/test/java/.../util/LinksTest.kt  # 네이버 블로그 검색 주소 생성 테스트
 ├── app/src/test/java/.../ads/AdsConfigTest.kt # AdMob ID 형식·테스트 모드 테스트(5개)
 ├── collector/                               # 무료 자동 수집 파이프라인(GitHub Actions + Pages)
@@ -223,9 +249,12 @@ tv-matjip-android/
   "restaurant": "띤꾸이",
   "blogUrl": "https://aladum.com/lifemaster-1058-ddinggui-sinsa/",
   "lat": 37.5175,
-  "lng": 127.0212
+  "lng": 127.0212,
+  "coordPrecision": "exact"
 }
 ```
+
+- `coordPrecision` 은 **선택(문자열, v0.7.0)**: 지도 좌표의 정밀도. 수집기 지오코딩 결과로 `exact`(번지·건물) · `street`(도로 중심) · `dong`(동·읍·면) · `region`(시군구) · `sido`(시도) 등이 옵니다. 값이 없으면 빈 문자열이면 표시를 붙이지 않고, `exact` 가 아닌 값이면 지도 마커 카드와 상세 화면에 `대략적 위치` 표시를 붙입니다. 수집기(`collector/fetch_broadcasts.py`)·`public/broadcasts.json` 은 별도 작업에서 보강합니다.
 
 - `lat` · `lng` 은 **선택(숫자, v0.6.0)**: 지도 탭 마커의 위경도. 대한민국 범위(위도 33~39, 경도 124~132)만 인정하며, 찾지 못한 항목은 필드가 없습니다.
   `fetch_broadcasts.py` 는 병합할 때 기존 항목의 좌표를 보존하고, 범위를 벗어난 값은 버립니다.
@@ -247,25 +276,23 @@ python3 collector/tests/test_geocode.py           # 지오코더 테스트(네�
 python3 collector/geocode_broadcasts.py --data public/broadcasts.json --out public/broadcasts.json  # 새 주소 좌표 채우기
 ```
 
-이 저장소에서 확인한 결과(2026-12-19, v0.6.0):
+이 저장소에서 확인한 결과(2026-12-19, v0.7.0):
 
 | 항목 | 결과 |
 | --- | --- |
-| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 22.1MB(22,141,266 bytes), versionCode **9** / versionName **0.6.0** (`aapt2 dump badging` 확인) |
-| APK 서명 | `$HOME/.android/debug.keystore`(CN=Android Debug) 로 서명(v0.5.0 과 같은 공용 디버그 키) |
-| 단위 테스트 | **67개 통과 / 0 실패** (기존 59개 + `MapMarkersTest` 7개 + `AssetsFeedTest` 좌표 검증 1개) |
-| 수집기 테스트 | **7개 통과** — 기존 6개 + `lat`·`lng` 보존·범위 검증, 날짜 의존 assertion 제거 |
-| 지오코더 테스트 | **12개 통과** — 도로명 파싱, 폴백(도로명→동→지역), 정밀도 판별, 좌표 검증, 미발견 처리 |
-| 지오코딩 결과 | **1,687 / 1,687곳 좌표 확보(100%)** — exact(번지·건물) 420 · street(도로 중심) 755 · dong(동·읍·면) 129 · region(시군구) 379 · sido(시도) 4. OpenStreetMap Nominatim 공개 API(초당 1건 이하), 캐시 `collector/geocode_cache.json`(615KB) 로 이어하기 |
-| APK 자산 | `assets/map.html` + `assets/map/` 6개 파일(Leaflet 1.9.4·MarkerCluster 1.5.3·map.js·map.css) 포함, `assets/broadcasts.json` 1,687곳 모두 `lat`·`lng` 포함 확인 |
-| AdMob 매니페스트 | APK 병합 매니페스트에서 `com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-3940256099942544~3347511713`(테스트 앱 ID), `com.google.android.gms.permission.AD_ID` 유지 |
-| 개인정보처리방침 | `https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html` HTTP 200 유지(변경 없음) |
-| 산출물 | `downloads/tv-matjip-note-v0.6.0.apk` (이전: `downloads/tv-matjip-note-v0.5.0.apk`) |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** — `app-debug.apk` 22.4MB(22,371,750 bytes), versionCode **10** / versionName **0.7.0** (`aapt2 dump badging` 확인) |
+| APK 서명 | `$HOME/.android/debug.keystore`(CN=Android Debug, SHA-256 `6da23e5e…bbb0`) 로 서명(v0.6.0 과 같은 공용 디버그 키) |
+| 단위 테스트 | **83개 통과 / 0 실패** (`./gradlew test` — debug·release 동일: 기존 67개 + `NotificationLogicTest` 12개 + `MapMarkersTest` 근사 정밀도·마커 JSON·안내 문구 3개 + `AssetsFeedTest` coordPrecision 검증 1개) |
+| 알림 매니페스트 | APK 병합 매니페스트에 `android.permission.POST_NOTIFICATIONS` · `MainActivity` `launchMode=singleTop` · `androidx.work.WorkManagerInitializer` 포함, 알림 아이콘 `res/drawable/ic_stat_tv.xml` 포함 |
+| APK 자산 | `assets/map.html` + `assets/map/` 6개 파일(Leaflet 1.9.4·MarkerCluster 1.5.3·map.js·map.css) 포함, `assets/map/map.js` 에 `대략적 위치` 배지 렌더링, `assets/broadcasts.json` 1,687곳 포함 |
+| 수집기·지오코더 테스트 | 기존 그대로(v0.6.0: 수집기 7개 · 지오코더 12개 통과) — 이번 작업에서는 `collector/`·`public/` 를 수정하지 않음 |
+| 산출물 | `downloads/tv-matjip-note-v0.7.0.apk` (이전: `downloads/tv-matjip-note-v0.6.0.apk`) |
 
 > 메모: 메모리 4GB 환경에서 AdMob SDK 추가 후 `mergeExtDexDebug` 단계가 OS 메모리 부족으로 JVM 이 죽어,
 > `gradle.properties` 의 `org.gradle.jvmargs` 에 `-XX:ActiveProcessorCount=1 -XX:+UseSerialGC -XX:CICompilerCount=2 -Xss512k` 를 더해
 > 네이티브 메모리를 줄였습니다(`-Xmx1024m`, `kotlin.compiler.execution.strategy=in-process`, `org.gradle.workers.max=1`, `--no-daemon` 유지).
 > AdMob SDK 는 **23.6.0** — 24.x 이상은 Kotlin metadata 2.1+ 로 컴파일되어 이 프로젝트의 Kotlin 2.0.21 컴파일러가 읽지 못합니다.
+> v0.7.0 에서 추가한 WorkManager 는 **`androidx.work:work-runtime-ktx:2.9.1`** 입니다.
 
 ---
 
@@ -283,4 +310,6 @@ python3 collector/geocode_broadcasts.py --data public/broadcasts.json --out publ
 - 지도 타일은 OpenStreetMap 공개 타일(`tile.openstreetmap.org`)을 불러오므로 지도 화면은 인터넷이 필요합니다.
   (데이터 자체와 목록·검색·찜은 오프라인에서도 동작) OpenStreetMap 공개 타일은 대량 사용이 제한되어 있어
   앱을 상용 배포할 때는 자체 타일·유료 지도 API 로 바꾸는 것을 권장합니다.
+- 매일 밤 새 맛집 알림은 **로컬 WorkManager 작업**이라 정확한 시각(21:40 정각) 보장은 없습니다. Android 의 배터리 최적화(Doze)에 따라 몇십 분~몇 시간 늦게 울릴 수 있고, 기기 절전/앱 강제 종료 상태에서는 다음에 기기가 깨어난 뒤에 울립니다. 알림을 받으려면 기기 인터넷과 앱 알림 권한(`POST_NOTIFICATIONS`)이 있어야 합니다.
+- `coordPrecision` 값이 없는 항목(정밀도 필드 이전 피드)에는 개별 `대략적 위치` 배지가 붙지 않고 안내 배너만 보입니다. 피드에 정밀도가 들어오면 앱 수정 없이 자동으로 배지가 표시됩니다.
 - 앱은 프로토타입이라 로그인·서버 푸시·리뷰 작성 기능이 없습니다. 데이터만 원격으로 갱신합니다.

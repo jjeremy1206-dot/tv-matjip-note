@@ -20,7 +20,8 @@ class MapMarkersTest {
         lng: Double? = null,
         name: String = "가게",
         menu: String = "",
-        address: String = ""
+        address: String = "",
+        coordPrecision: String = ""
     ) = BroadcastItem(
         id = id,
         airDate = "2026-12-18",
@@ -31,7 +32,8 @@ class MapMarkersTest {
         address = address,
         mainMenu = menu,
         lat = lat,
-        lng = lng
+        lng = lng,
+        coordPrecision = coordPrecision
     )
 
     @Test
@@ -107,6 +109,44 @@ class MapMarkersTest {
     }
 
     @Test
+    fun `좌표 정밀도가 exact 가 아니면 대략적 위치로 본다`() {
+        assertFalse(MapMarkers.isApproximatePrecision("exact"))
+        assertFalse(MapMarkers.isApproximatePrecision("EXACT"))
+        assertFalse("정밀도를 모를 때는 표시하지 않는다", MapMarkers.isApproximatePrecision(""))
+        assertFalse(MapMarkers.isApproximatePrecision(null))
+        assertFalse(MapMarkers.isApproximatePrecision("none"))
+        assertTrue("동·읍·면", MapMarkers.isApproximatePrecision("dong"))
+        assertTrue("시군구", MapMarkers.isApproximatePrecision("region"))
+        assertTrue("시도", MapMarkers.isApproximatePrecision("sido"))
+        assertTrue("도로 중심", MapMarkers.isApproximatePrecision("street"))
+        assertTrue(MapMarkers.isApproximatePrecision(" dong "))
+    }
+
+    @Test
+    fun `coordPrecision 이 마커 JSON 에 그대로 들어간다`() {
+        val markers = MapMarkers.fromItems(
+            listOf(
+                item("a", 37.55, 126.92, coordPrecision = "exact"),
+                item("b", 37.56, 126.93, coordPrecision = "dong")
+            )
+        )
+        assertEquals("exact", markers[0].coordPrecision)
+        assertEquals("dong", markers[1].coordPrecision)
+        val array = Json.parseToJsonElement(MapMarkers.encode(markers)).jsonArray
+        assertEquals("exact", array[0].jsonObject.getValue("coordPrecision").jsonPrimitive.content)
+        assertEquals("dong", array[1].jsonObject.getValue("coordPrecision").jsonPrimitive.content)
+        // 정밀도를 넘기지 않은 항목은 빈 문자열이다
+        assertEquals("", defaultMarker().coordPrecision)
+    }
+
+    @Test
+    fun `지도 안내 문구는 위치 근사값을 알린다`() {
+        assertTrue(MapMarkers.APPROXIMATE_NOTICE.contains("근사값"))
+        assertTrue(MapMarkers.APPROXIMATE_NOTICE.contains("차이가 있을 수 있어요"))
+        assertEquals("대략적 위치", MapMarkers.APPROXIMATE_LABEL)
+    }
+
+    @Test
     fun `지역 점프 칩은 전국과 8개 권역을 대한민국 좌표로 덮는다`() {
         assertEquals(
             listOf("전국", "서울", "인천", "경기", "강원", "충청", "전라", "경상", "제주"),
@@ -118,4 +158,7 @@ class MapMarkersTest {
             }
         )
     }
+
+    private fun defaultMarker(): MapMarker =
+        MapMarkers.fromItems(listOf(item("z", 37.5, 127.0))).first()
 }

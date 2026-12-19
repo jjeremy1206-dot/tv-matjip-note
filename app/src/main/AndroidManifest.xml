@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Android 13+ : Google AdMob 광고 식별자(ADID) 사용 선언 -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <!-- Android 13+ : 매일 밤 새 맛집 로컬 알림(v0.7.0) 런타임 권한 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -23,6 +25,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:label="@string/app_name"
             android:theme="@style/Theme.TVMatjip">
             <intent-filter>

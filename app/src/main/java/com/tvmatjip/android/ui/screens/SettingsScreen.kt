@@ -1,8 +1,15 @@
 package com.tvmatjip.android.ui.screens
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,12 +23,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,10 +44,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tvmatjip.android.BuildConfig
 import com.tvmatjip.android.R
+import com.tvmatjip.android.notify.NewBroadcastNotifier
+import com.tvmatjip.android.notify.NotificationLogic
 import com.tvmatjip.android.ui.AppViewModel
 import com.tvmatjip.android.util.Links
 
-/** 설정: 데이터 출처/갱신 시각 확인, 원격 JSON 피드 주소 관리 */
+/** 설정: 데이터 출처/갱신 시각 확인, 원격 JSON 피드 주소, 새 맛집 알림 관리 */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: AppViewModel,
@@ -45,6 +58,38 @@ fun SettingsScreen(
 ) {
     var url by remember(viewModel.remoteUrl) { mutableStateOf(viewModel.remoteUrl) }
     val context = LocalContext.current
+    var hasNotifPermission by remember { mutableStateOf(NewBroadcastNotifier.hasPermission(context)) }
+
+    // 설정을 처음 열었을 때, 알림 관심 지역을 고른 적이 없으면 현재 홈 지역 필터(또는 전체)를 기본값으로 저장한다.
+    LaunchedEffect(Unit) {
+        viewModel.initNotificationRegionFromFilterIfUnset()
+        hasNotifPermission = NewBroadcastNotifier.hasPermission(context)
+    }
+
+    // 알림 스위치를 켜다가 권한이 없으면 Android 13+ 런타임 권한을 요청한다.
+    val enablePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasNotifPermission = NewBroadcastNotifier.hasPermission(context)
+        if (granted) {
+            viewModel.updateNotificationsEnabled(true)
+            onMessage("매일 밤 새 맛집 알림을 켰습니다.")
+        } else {
+            onMessage("알림 권한이 없어 알림을 켜지 못했어요. 기기 설정에서 알림을 허용해 주세요.")
+        }
+    }
+
+    // 테스트 알림 버튼을 누르다가 권한이 없으면 먼저 권한을 묻는다.
+    val testPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasNotifPermission = NewBroadcastNotifier.hasPermission(context)
+        if (granted) {
+            viewModel.runNotificationCheck { message -> onMessage(message) }
+        } else {
+            onMessage("알림 권한을 허용해야 테스트 알림을 띄울 수 있어요.")
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -58,6 +103,108 @@ fun SettingsScreen(
             StatusLine("마지막 갱신", viewModel.lastUpdatedLabel)
             StatusLine("수집된 맛집", "${viewModel.totalCount}곳")
             StatusLine("방영일", viewModel.dateRangeLabel)
+        }
+
+        // ── 매일 밤 새 맛집 알림 (v0.7.0) ────────────────────────────────
+        SettingsCard(title = "매일 밤 새 맛집 알림") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "매일 밤 새 맛집 알림",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "매일 밤 9시 40분(KST) 이후 새 방영분이 올라오면 알려드려요. " +
+                            "서버·푸시 비용 없이 기기에서 직접 확인합니다.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Switch(
+                    checked = viewModel.notificationsEnabled,
+                    onCheckedChange = { checked ->
+                        if (!checked) {
+                            viewModel.updateNotificationsEnabled(false)
+                            onMessage("매일 밤 새 맛집 알림을 껐습니다.")
+                        } else if (NewBroadcastNotifier.needsRuntimePermission(context)) {
+                            enablePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            viewModel.updateNotificationsEnabled(true)
+                            hasNotifPermission = NewBroadcastNotifier.hasPermission(context)
+                            onMessage("매일 밤 새 맛집 알림을 켰습니다.")
+                        }
+                    }
+                )
+            }
+
+            if (viewModel.notificationsEnabled && !hasNotifPermission) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "알림 권한이 허용되지 않아 알림이 표시되지 않아요. 알림을 받으려면 권한을 허용해 주세요.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+                if (NewBroadcastNotifier.needsRuntimePermission(context)) {
+                    TextButton(onClick = {
+                        enablePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }) { Text("알림 권한 허용") }
+                } else {
+                    TextButton(onClick = { openAppNotificationSettings(context) }) {
+                        Text("기기 알림 설정 열기")
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "알림 관심 지역",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "고른 지역의 맛집만 골라 알려드려요. 그 지역 방송분이 없으면 전체 건수와 함께 알려드려요.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                NotificationLogic.REGION_OPTIONS.forEach { region ->
+                    FilterChip(
+                        selected = viewModel.notificationRegion == region,
+                        onClick = {
+                            viewModel.setNotificationRegion(region)
+                            onMessage("알림 관심 지역: $region")
+                        },
+                        label = { Text(region) }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Button(
+                onClick = {
+                    if (NewBroadcastNotifier.needsRuntimePermission(context)) {
+                        testPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        viewModel.runNotificationCheck { message -> onMessage(message) }
+                    }
+                },
+                enabled = !viewModel.notificationChecking,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (viewModel.notificationChecking) "최신 방송 확인 중..." else "지금 새 맛집 확인 / 테스트 알림")
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "지금 원격 피드를 확인해 알림을 바로 한 번 띄워 보여 드려요. " +
+                    "새 방영분이 없으면 최신 방영일 기준 테스트 알림을 보냅니다.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         SettingsCard(title = "원격 JSON 피드") {
@@ -203,5 +350,16 @@ private fun StatusLine(label: String, value: String) {
             modifier = Modifier.width(88.dp)
         )
         Text(text = value, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** 기기 설정의 이 앱 알림 화면을 연다(시스템에서 알림이 꺼져 있을 때). */
+private fun openAppNotificationSettings(context: Context) {
+    runCatching {
+        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
     }
 }

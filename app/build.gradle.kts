@@ -56,8 +56,8 @@ android {
         applicationId = "com.tvmatjip.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.6.0"
+        versionCode = 10
+        versionName = "0.7.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -123,6 +123,9 @@ dependencies {
 
     // Google AdMob (하단 배너 광고)
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+
+    // 매일 밤 새 맛집 로컬 알림(v0.7.0): WorkManager 주기 작업
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

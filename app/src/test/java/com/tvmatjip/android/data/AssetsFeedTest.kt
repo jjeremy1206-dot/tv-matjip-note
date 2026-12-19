@@ -184,6 +184,23 @@ class AssetsFeedTest {
     }
 
     @Test
+    fun `coordPrecision 이 있으면 알려진 정밀도 값이고 좌표가 있다`() {
+        val feed = loadFeed()
+        val allowed = setOf("exact", "street", "dong", "region", "sido", "area", "none")
+        for (item in feed.items) {
+            if (item.coordPrecision.isBlank()) continue
+            assertTrue(
+                "알 수 없는 coordPrecision: ${item.id} → ${item.coordPrecision}",
+                item.coordPrecision in allowed
+            )
+            if (item.coordPrecision == "exact") {
+                assertNotNull("exact 인데 좌표가 없다: ${item.id}", item.lat)
+                assertNotNull("exact 인데 좌표가 없다: ${item.id}", item.lng)
+            }
+        }
+    }
+
+    @Test
     fun `깨진 JSON 은 예외로 끝나 폴백할 수 있다`() {
         try {
             json.decodeFromString(BroadcastFeed.serializer(), "{ this is not json }")
