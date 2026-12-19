@@ -29,11 +29,54 @@ class AssetsFeedTest {
     }
 
     @Test
-    fun `내장 피드가 파싱되고 항목이 2,135곳이다`() {
+    fun `내장 피드가 파싱되고 항목이 2,252곳이다`() {
         val feed = loadFeed()
         assertEquals(1, feed.schemaVersion)
-        assertEquals("내장 피드 수집 항목 수", 2135, feed.items.size)
+        assertEquals("내장 피드 수집 항목 수(방송·유튜브 2,135 + 미쉐린 117)", 2252, feed.items.size)
         assertTrue("피드 갱신 시각이 비었다", feed.updatedAt.isNotBlank())
+    }
+
+    @Test
+    fun `2026 미쉐린 가이드 서울 부산 117곳이 등급별 지역별로 들어 있다`() {
+        val feed = loadFeed()
+        val michelin = BroadcastFilters.michelinOnly(feed.items)
+        assertEquals(117, michelin.size)
+        assertEquals(117, feed.items.count { BroadcastFilters.isMichelin(it) })
+        assertTrue("미쉐린 항목이 방송·유튜브 목록에 섞이면 안 된다", BroadcastFilters.tvOnly(feed.items).none { BroadcastFilters.isMichelin(it) })
+        assertEquals(2135, BroadcastFilters.tvOnly(feed.items).size)
+
+        assertEquals("스타 46곳(3스타 1 + 2스타 10 + 1스타 35)", 46, michelin.count { it.program != "빕 구르망" })
+        assertEquals(1, BroadcastFilters.byProgram(michelin, "미쉐린 3스타").size)
+        assertEquals(10, BroadcastFilters.byProgram(michelin, "미쉐린 2스타").size)
+        assertEquals(35, BroadcastFilters.byProgram(michelin, "미쉐린 1스타").size)
+        assertEquals(71, BroadcastFilters.byProgram(michelin, "빕 구르망").size)
+        assertEquals("서울 93곳(스타 42 + 빕 51)", 93, BroadcastFilters.byMichelinCity(michelin, "서울").size)
+        assertEquals("부산 24곳(스타 4 + 빕 20)", 24, BroadcastFilters.byMichelinCity(michelin, "부산").size)
+        assertEquals(51, BroadcastFilters.byMichelinCity(BroadcastFilters.byMichelinGrade(michelin, "빕 구르망"), "서울").size)
+        assertEquals(20, BroadcastFilters.byMichelinCity(BroadcastFilters.byMichelinGrade(michelin, "빕 구르망"), "부산").size)
+        assertEquals(31, BroadcastFilters.byMichelinCity(BroadcastFilters.byMichelinGrade(michelin, "미쉐린 1스타"), "서울").size)
+        assertEquals(4, BroadcastFilters.byMichelinCity(BroadcastFilters.byMichelinGrade(michelin, "미쉐린 1스타"), "부산").size)
+
+        for (item in michelin) {
+            assertEquals("미쉐린", item.broadcaster)
+            assertEquals("미쉐린 가이드 서울 & 부산 2026", item.channel)
+            assertEquals("2026-03-05", item.airDate)
+            assertTrue("등급 오류: ${item.id} → ${item.program}", item.program in BroadcastFilters.MICHELIN_GRADE_ORDER)
+            assertTrue("지역 오류: ${item.id} → ${item.region}", item.region in BroadcastFilters.MICHELIN_CITIES)
+            assertTrue("주소 없음: ${item.id}", item.address.isNotBlank())
+            assertTrue("주소가 지역으로 시작하지 않음: ${item.id} → ${item.address}", item.address.startsWith(item.region))
+            assertTrue("전화번호 없음: ${item.id}", item.phone.isNotBlank())
+            assertTrue("대표메뉴 없음: ${item.id}", item.mainMenu.isNotBlank())
+            assertTrue("등급·요리 메모 없음: ${item.id}", item.priceNote.startsWith(item.program))
+            assertTrue("요약 없음: ${item.id}", item.summary.isNotBlank())
+            assertTrue("출처가 미쉐린 공식 페이지가 아님: ${item.id} → ${item.sourceUrl}", item.sourceUrl.startsWith("https://guide.michelin.com/kr/ko/"))
+            assertTrue("좌표 없음: ${item.id}", item.lat != null && item.lng != null)
+        }
+        val ids = michelin.map { it.id }
+        assertEquals(117, ids.distinct().size)
+        assertTrue(ids.all { it.startsWith("michelin-2026-") })
+        assertEquals("미쉐린 3스타", BroadcastFilters.sortedMichelin(michelin).first().program)
+        assertEquals("밍글스", BroadcastFilters.sortedMichelin(michelin).first().restaurant)
     }
 
     @Test

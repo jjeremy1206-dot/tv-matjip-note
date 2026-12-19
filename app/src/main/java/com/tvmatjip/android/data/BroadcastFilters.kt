@@ -129,6 +129,74 @@ object BroadcastFilters {
         return if (hasOther) ordered + REGION_OTHER else ordered
     }
 
+    // ── 미쉐린 가이드(v0.8.0) ────────────────────────────────────
+
+    /** 미쉐린 가이드 항목의 방송사 표기. 방송·유튜브 목록에서는 이 값을 뺀다. */
+    const val MICHELIN_BROADCASTER = "미쉐린"
+
+    /** 미쉐린 등급 칩·정렬 순서. 3스타 → 2스타 → 1스타 → 빕 구르망. */
+    val MICHELIN_GRADE_ORDER: List<String> = listOf("미쉐린 3스타", "미쉐린 2스타", "미쉐린 1스타", "빕 구르망")
+
+    /** 미쉐린 지역 칩 순서. */
+    val MICHELIN_CITIES: List<String> = listOf("서울", "부산")
+
+    fun isMichelinBroadcaster(broadcaster: String?): Boolean =
+        broadcaster?.trim().equals(MICHELIN_BROADCASTER, ignoreCase = true)
+
+    fun isMichelin(item: BroadcastItem): Boolean = isMichelinBroadcaster(item.broadcaster)
+
+    /** 방송·유튜브 목록용: 미쉐린 항목을 제외한다. */
+    fun tvOnly(items: List<BroadcastItem>): List<BroadcastItem> = items.filterNot { isMichelin(it) }
+
+    /** 미쉐린 카테고리용: 미쉐린 항목만 남긴다. */
+    fun michelinOnly(items: List<BroadcastItem>): List<BroadcastItem> = items.filter { isMichelin(it) }
+
+    /** 미쉐린 항목의 도시("서울"/"부산"). region("서울" 등)을 먼저 보고, 비면 address 앞부분을 본다. */
+    fun michelinCity(item: BroadcastItem): String {
+        val region = item.region.trim()
+        val address = item.address.trim()
+        return when {
+            region.startsWith("서울") || (region.isEmpty() && address.startsWith("서울")) -> "서울"
+            region.startsWith("부산") || (region.isEmpty() && address.startsWith("부산")) -> "부산"
+            region.isNotEmpty() -> region.substringBefore(' ')
+            address.isNotEmpty() -> address.substringBefore(' ')
+            else -> ""
+        }
+    }
+
+    /** 미쉐린 등급 필터. null·"전체" 면 전체. */
+    fun byMichelinGrade(items: List<BroadcastItem>, grade: String?): List<BroadcastItem> {
+        if (grade.isNullOrBlank() || grade == "전체") return items
+        return items.filter { it.program.equals(grade, ignoreCase = true) }
+    }
+
+    /** 미쉐린 지역 필터. null·"전체" 면 전체. 서울/부산만 받는다. */
+    fun byMichelinCity(items: List<BroadcastItem>, city: String?): List<BroadcastItem> {
+        if (city.isNullOrBlank() || city == "전체") return items
+        return items.filter { michelinCity(it) == city }
+    }
+
+    /** 미쉐린 정렬: 3스타 → 2스타 → 1스타 → 빕 구르망, 같은 등급 안에서는 가나다순. */
+    fun sortedMichelin(items: List<BroadcastItem>): List<BroadcastItem> {
+        if (items.size <= 1) return items
+        return items.sortedWith(
+            compareBy<BroadcastItem> {
+                val index = MICHELIN_GRADE_ORDER.indexOf(it.program)
+                if (index < 0) MICHELIN_GRADE_ORDER.size else index
+            }.thenBy { it.restaurant }
+        )
+    }
+
+    /** 미쉐린 한 줄 라벨. 예: "미쉐린 3스타 · 서울", "빕 구르망 · 부산" */
+    fun michelinLabel(item: BroadcastItem): String {
+        val city = michelinCity(item)
+        return if (city.isBlank()) item.program else "${item.program} · $city"
+    }
+
+    /** 카드·상세 오른쪽 라벨: 미쉐린은 등급·지역, 방송은 방영일 날짜 칩. */
+    fun headlineLabel(item: BroadcastItem): String =
+        if (isMichelin(item)) michelinLabel(item) else dateChipLabel(item.airDate)
+
     /** 칩에 보여 줄 짧은 프로그램 이름. 예: "2TV 생생정보" → "생생정보" */
     fun programShortName(program: String): String = when {
         program.startsWith("2TV ") -> program.removePrefix("2TV ")

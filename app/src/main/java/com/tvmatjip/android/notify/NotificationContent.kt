@@ -32,9 +32,15 @@ object NotificationLogic {
     /** 본문 미리보기에 넣는 대표 식당명 수. */
     const val PREVIEW_LIMIT = 3
 
+    /**
+     * 알림은 방송·유튜브 항목만 대상으로 한다(v0.8.0).
+     * 미쉐린 가이드 항목(broadcaster == "미쉐린")은 '오늘 방송된 맛집' 알림에 넣지 않는다.
+     */
+    fun tvItems(items: List<BroadcastItem>): List<BroadcastItem> = BroadcastFilters.tvOnly(items)
+
     /** 피드 항목 중 가장 최근 방영일(YYYY-MM-DD). 항목이 없거나 날짜가 모두 잘못됐으면 null. */
     fun latestAirDate(items: List<BroadcastItem>): String? =
-        items.mapNotNull { BroadcastFilters.parseDate(it.airDate) }
+        tvItems(items).mapNotNull { BroadcastFilters.parseDate(it.airDate) }
             .maxOrNull()
             ?.let { BroadcastFilters.toIso(it) }
 
@@ -48,11 +54,12 @@ object NotificationLogic {
         return latest.isAfter(last)
     }
 
-    /** 관심 지역(권역)으로 걸러 낸 항목 수. "전체"·빈 값·null 이면 전체 건수. */
+    /** 관심 지역(권역)으로 걸러 낸 항목 수. "전체"·빈 값·null 이면 전체 건수. 미쉐린 항목은 제외한다. */
     fun countForRegion(items: List<BroadcastItem>, region: String?): Int {
+        val tv = tvItems(items)
         val r = region?.trim().orEmpty()
-        if (r.isEmpty() || r == REGION_ALL) return items.size
-        return BroadcastFilters.byRegion(items, r).size
+        if (r.isEmpty() || r == REGION_ALL) return tv.size
+        return BroadcastFilters.byRegion(tv, r).size
     }
 
     /**
@@ -81,11 +88,12 @@ object NotificationLogic {
         todayIso: String? = null,
         dateOverride: String? = null
     ): NotificationContent? {
+        val tv = tvItems(items)
         val date = BroadcastFilters.parseDate(dateOverride)?.let { BroadcastFilters.toIso(it) }
-            ?: latestAirDate(items)
+            ?: latestAirDate(tv)
             ?: return null
         val targetDate = BroadcastFilters.parseDate(date) ?: return null
-        val dayItems = items.filter { BroadcastFilters.parseDate(it.airDate) == targetDate }
+        val dayItems = tv.filter { BroadcastFilters.parseDate(it.airDate) == targetDate }
         val total = dayItems.size
         if (total == 0) return null
 

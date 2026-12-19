@@ -285,6 +285,15 @@ def collect_from_inbox(inbox_dir: Path, today: date, retention_days: int) -> lis
 
 # ── 검증 ────────────────────────────────────────────────────────────────
 
+MICHELIN_BROADCASTER = "미쉐린"
+
+
+def is_michelin(item: dict[str, Any]) -> bool:
+    """미쉐린 가이드 항목인지. 미쉐린은 방송 회차가 아니라 연간 가이드 선정이라
+    방송 수집 보관 기간(retention)과 무관하게 항상 남긴다."""
+    return str(item.get("broadcaster", "")).strip() == MICHELIN_BROADCASTER
+
+
 def normalize_item(row: dict[str, str], today: date, retention_days: int) -> dict[str, str] | None:
     """필수 항목이 확인된 경우에만 정리된 항목을 돌려준다."""
     item = {field: "" for field in TEXT_FIELDS}
@@ -306,8 +315,10 @@ def normalize_item(row: dict[str, str], today: date, retention_days: int) -> dic
             return None
 
     air_date = date.fromisoformat(item["airDate"])
-    if air_date < today - timedelta(days=retention_days) or air_date > today + timedelta(days=1):
-        return None
+    # 미쉐린 항목은 발표일이 오래돼도 보관 기간으로 자르지 않는다.
+    if not is_michelin(item):
+        if air_date < today - timedelta(days=retention_days) or air_date > today + timedelta(days=1):
+            return None
 
     coords = valid_coord_pair(row.get("lat"), row.get("lng"))
     if coords is not None:
@@ -339,7 +350,10 @@ def merge_items(
     kept = [
         item for item in merged.values()
         if normalize_date(item.get("airDate", ""), today)
-        and date.fromisoformat(normalize_date(item.get("airDate", ""), today)) >= cutoff
+        and (
+            is_michelin(item)
+            or date.fromisoformat(normalize_date(item.get("airDate", ""), today)) >= cutoff
+        )
     ]
     kept.sort(
         key=lambda entry: (

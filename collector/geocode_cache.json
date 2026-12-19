@@ -18973,6 +18973,1014 @@
    "query": "경기 시흥시 비둘기공원4길 9",
    "display": "비둘기공원4길, 대야동, 시흥시, 경기도, 14912, 대한민국",
    "at": "2026-12-19"
+  },
+  "서울 종로구 북촌로5길 78 1층": {
+   "status": "ok",
+   "lat": 37.5800602,
+   "lng": 126.980641,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 마포대로16길 9 1-2층": {
+   "status": "ok",
+   "lat": 37.5509661,
+   "lng": 126.9567342,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 영등포구 국회대로62길 15 1층 3호": {
+   "status": "ok",
+   "lat": 37.5269385,
+   "lng": 126.9168674,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 자하문로 37-1 2층": {
+   "status": "ok",
+   "lat": 37.5793807,
+   "lng": 126.971118,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 구남로24번길 8 1층": {
+   "status": "ok",
+   "lat": 35.161814,
+   "lng": 129.1596608,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 남구 용호로 237 1층": {
+   "status": "ok",
+   "lat": 35.1111169,
+   "lng": 129.111319,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 양화로1길 21 2층": {
+   "status": "ok",
+   "lat": 37.5495345,
+   "lng": 126.9105096,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 사직로12길 1-5 1층": {
+   "status": "ok",
+   "lat": 37.5756723,
+   "lng": 126.9714409,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 광안로62번길 10 1층 102호": {
+   "status": "ok",
+   "lat": 35.1546292,
+   "lng": 129.1184911,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 서애로 26 1-2층": {
+   "status": "ok",
+   "lat": 37.5603984,
+   "lng": 126.9969396,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 무학로33번길 54 1층": {
+   "status": "ok",
+   "lat": 35.1637925,
+   "lng": 129.1180572,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 북구 금곡대로20번길 21 1층": {
+   "status": "ok",
+   "lat": 35.2120978,
+   "lng": 129.0059111,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 부산진구 동성로25번길 13 2층": {
+   "status": "ok",
+   "lat": 35.1526525,
+   "lng": 129.0676778,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 월드컵북로1길 60 1층": {
+   "status": "ok",
+   "lat": 37.5537642,
+   "lng": 126.9184536,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 사하구 비봉로 6 1층": {
+   "status": "ok",
+   "lat": 35.0956851,
+   "lng": 128.9624847,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 영등포구 국회대로76길 10 기독교침례회총회빌딩 1층": {
+   "status": "ok",
+   "lat": 37.53078,
+   "lng": 126.9215741,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 광진구 능동로13길 88 1층": {
+   "status": "ok",
+   "lat": 37.5454867,
+   "lng": 127.0686961,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 백석동길 12 지하1층": {
+   "status": "ok",
+   "lat": 37.5931213,
+   "lng": 126.9660445,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 서초구 강남대로37길 65 2층": {
+   "status": "ok",
+   "lat": 37.4845698,
+   "lng": 127.0300304,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 대사관로5길 10-5 1층": {
+   "status": "ok",
+   "lat": 37.5348028,
+   "lng": 127.0010862,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 서소문로 139-1 1층": {
+   "status": "ok",
+   "lat": 37.5642379,
+   "lng": 126.976095,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 창경궁로 62-29 1-2층": {
+   "status": "ok",
+   "lat": 37.5682119,
+   "lng": 126.9987187,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 양화로7길 44-10 1층": {
+   "status": "ok",
+   "lat": 37.5526766,
+   "lng": 126.9145211,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 송파구 법원로 55 송파아이파크 D동 1층": {
+   "status": "ok",
+   "lat": 37.4795159,
+   "lng": 127.1216105,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 한강대로62다길 29 1층": {
+   "status": "ok",
+   "lat": 37.5325404,
+   "lng": 126.9747384,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 독막로8길 16 1층": {
+   "status": "ok",
+   "lat": 37.5472585,
+   "lng": 126.9178361,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 토정로37길 47 1층": {
+   "status": "ok",
+   "lat": 37.5429216,
+   "lng": 126.9470075,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 서초구 동광로15길 10 1층": {
+   "status": "ok",
+   "lat": 37.4925163,
+   "lng": 126.9882851,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 부산진구 동천로108번길 9-7 1층": {
+   "status": "ok",
+   "lat": 35.158671,
+   "lng": 129.0628922,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 보광로 109 1층": {
+   "status": "ok",
+   "lat": 37.5324529,
+   "lng": 126.9944743,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 북촌로5길 10 1층": {
+   "status": "ok",
+   "lat": 37.5794408,
+   "lng": 126.9844224,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 광남로22번길 3 남천센텀스카이뷰 1층 101호": {
+   "status": "ok",
+   "lat": 35.1449202,
+   "lng": 129.1107482,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 자하문로17길 18 1층": {
+   "status": "ok",
+   "lat": 37.5814814,
+   "lng": 126.9696726,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 영도구 태종로99번길 35 1층": {
+   "status": "ok",
+   "lat": 35.092931,
+   "lng": 129.0425645,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 서초구 방배중앙로21길 7 우승빌딩 1층": {
+   "status": "ok",
+   "lat": 37.4923828,
+   "lng": 126.9861276,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 민락로19번길 18 1-2층": {
+   "status": "ok",
+   "lat": 35.1565529,
+   "lng": 129.1214377,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 동호로12길 98 1층": {
+   "status": "ok",
+   "lat": 37.5594607,
+   "lng": 127.0123682,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 소월로 10 단암타워 1층": {
+   "status": "ok",
+   "lat": 37.5584641,
+   "lng": 126.9754992,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 동교로12길 16 1층": {
+   "status": "ok",
+   "lat": 37.5535832,
+   "lng": 126.9123155,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 삼청로 101-1 1층": {
+   "status": "ok",
+   "lat": 37.5845978,
+   "lng": 126.9819712,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 연남로 15 1층": {
+   "status": "ok",
+   "lat": 37.5610363,
+   "lng": 126.9227059,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 남천바다로10번길 45 1층": {
+   "status": "ok",
+   "lat": 35.1479394,
+   "lng": 129.1114538,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 중동1로 36 2층": {
+   "status": "ok",
+   "lat": 35.1623751,
+   "lng": 129.1629633,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 도화2길 20 1층": {
+   "status": "ok",
+   "lat": 37.5396285,
+   "lng": 126.9491009,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 남천바다로10번길 29 1층": {
+   "status": "ok",
+   "lat": 35.148556,
+   "lng": 129.1116453,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 부산진구 서전로38번길 62-9 1-2층": {
+   "status": "ok",
+   "lat": 35.1548784,
+   "lng": 129.063345,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 성지3길 22 1층": {
+   "status": "ok",
+   "lat": 37.546618,
+   "lng": 126.9142111,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 종로 19 르메이에르종로타운 1층 116-2,117호": {
+   "status": "ok",
+   "lat": 37.5708447,
+   "lng": 126.9799234,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 마린시티3로 23 벽산E오렌지프라자 2층": {
+   "status": "ok",
+   "lat": 35.1566479,
+   "lng": 129.146932,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 선릉로 805 W빌딩 1층": {
+   "status": "ok",
+   "lat": 37.5240673,
+   "lng": 127.039042,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 성동구 성덕정길 63 선출빌딩 1층 3호": {
+   "status": "ok",
+   "lat": 37.5380608,
+   "lng": 127.0506492,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 압구정로 338 1층": {
+   "status": "ok",
+   "lat": 37.5279236,
+   "lng": 127.0388766,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 남천바다로 34-6 1층": {
+   "status": "ok",
+   "lat": 35.1483802,
+   "lng": 129.1138701,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 사직로 5 1층": {
+   "status": "ok",
+   "lat": 37.5727068,
+   "lng": 126.9608873,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 동교로 265 옥순빌딩 4층": {
+   "status": "ok",
+   "lat": 37.5633625,
+   "lng": 126.925266,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 한강대로40길 28 1-2층": {
+   "status": "ok",
+   "lat": 37.5300924,
+   "lng": 126.9708202,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 수영구 민락로19번길 12 1층": {
+   "status": "ok",
+   "lat": 35.1567902,
+   "lng": 129.1216809,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 우동1로 57 대영빌딩 1층": {
+   "status": "ok",
+   "lat": 35.166564,
+   "lng": 129.1574863,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 서초구 강남대로 615 금정빌딩 1층": {
+   "status": "ok",
+   "lat": 37.5166227,
+   "lng": 127.0190395,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 다산로 149 1-3층": {
+   "status": "ok",
+   "lat": 37.5570606,
+   "lng": 127.0116797,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 마포구 성지길 39 1층": {
+   "status": "ok",
+   "lat": 37.546848,
+   "lng": 126.9132196,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 테헤란로 517 현대백화점 10층": {
+   "status": "ok",
+   "lat": 37.5086154,
+   "lng": 127.0597634,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 퇴계로85길 12-10 1층 101호": {
+   "status": "ok",
+   "lat": 37.5662676,
+   "lng": 127.0200074,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 성동구 성덕정3길 8 1층": {
+   "status": "ok",
+   "lat": 37.5395613,
+   "lng": 127.0476313,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 선릉로131길 17 에이치빌딩 1층": {
+   "status": "ok",
+   "lat": 37.5172808,
+   "lng": 127.0394412,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 인사동10길 11-3 1층": {
+   "status": "ok",
+   "lat": 37.5742837,
+   "lng": 126.9853924,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 서초구 반포대로28길 56-3 한라빌딩 1층": {
+   "status": "ok",
+   "lat": 37.4913559,
+   "lng": 127.0115564,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 도산대로67길 19 힐탑빌딩 2층": {
+   "status": "ok",
+   "lat": 37.5254206,
+   "lng": 127.0441063,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 선릉로158길 11 1-3층": {
+   "status": "ok",
+   "lat": 37.5256127,
+   "lng": 127.0410701,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 도산대로45길 10-5 LS빌딩 1층 101호": {
+   "status": "ok",
+   "lat": 37.5233834,
+   "lng": 127.0362362,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 학동로17길 13 1층": {
+   "status": "ok",
+   "lat": 37.5135399,
+   "lng": 127.0260289,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 강남대로 652 신사스퀘어 2층 201호": {
+   "status": "ok",
+   "lat": 37.5195095,
+   "lng": 127.0191081,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 만리재로21길 8 소수헌빌딩": {
+   "status": "ok",
+   "lat": 37.5529541,
+   "lng": 126.96341,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 도산대로70길 24 1층": {
+   "status": "ok",
+   "lat": 37.522119,
+   "lng": 127.0450456,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 회나무로41길 4 1-2층": {
+   "status": "ok",
+   "lat": 37.5411963,
+   "lng": 126.99618,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 테헤란로 231 센터필드 EAST빌딩 2층 E205호": {
+   "status": "ok",
+   "lat": 37.5034802,
+   "lng": 127.0416551,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 동호로 249 23층": {
+   "status": "ok",
+   "lat": 37.5558969,
+   "lng": 127.0051698,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 압구정로80길 37 이에스빌딩 4층": {
+   "status": "ok",
+   "lat": 37.524372,
+   "lng": 127.0435763,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 언주로157길 8-4 2층": {
+   "status": "ok",
+   "lat": 37.5241126,
+   "lng": 127.0322862,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 달맞이길117번가길 219 ECKE 2층 H호": {
+   "status": "ok",
+   "lat": 35.161254,
+   "lng": 129.183256,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 달맞이길65번길 154 메르씨엘빌딩 3층": {
+   "status": "ok",
+   "lat": 35.1565229,
+   "lng": 129.1783586,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 서빙고로59길 11-8": {
+   "status": "ok",
+   "lat": 37.5208443,
+   "lng": 126.9928553,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 삼성로140길 6 라파빌딩 1층": {
+   "status": "ok",
+   "lat": 37.5210323,
+   "lng": 127.0496874,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 테헤란로 231 조선팰리스 36층": {
+   "status": "ok",
+   "lat": 37.5028641,
+   "lng": 127.0411843,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 언주로170길 26-6 3층": {
+   "status": "ok",
+   "lat": 37.5263641,
+   "lng": 127.0355498,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 새문안로 97 11층": {
+   "status": "ok",
+   "lat": 37.5706564,
+   "lng": 126.9755224,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 효자로 49 4층": {
+   "status": "ok",
+   "lat": 37.5804948,
+   "lng": 126.9733908,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 한남대로20길 61-7 지하1층": {
+   "status": "ok",
+   "lat": 37.5351303,
+   "lng": 127.0105585,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 테헤란로 521 그랜드 인터컨티넨탈 서울 파르나스 1층": {
+   "status": "ok",
+   "lat": 37.5091915,
+   "lng": 127.0608044,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 도산대로75길 24 1층": {
+   "status": "ok",
+   "lat": 37.5257984,
+   "lng": 127.0456587,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 학동로 231 백영논현센터 2층": {
+   "status": "ok",
+   "lat": 37.5155237,
+   "lng": 127.0341828,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 신흥로26길 35 바나힐 지하1층": {
+   "status": "ok",
+   "lat": 37.5453904,
+   "lng": 126.9843796,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 용산구 한남대로20길 21-18 지하 1층": {
+   "status": "ok",
+   "lat": 37.5351702,
+   "lng": 127.0091242,
+   "precision": "exact",
+   "query": "서울 용산구 한남대로20길 21-18",
+   "display": "일호식, 21-18, 한남대로20길, 한남동, 용산구, 서울특별시, 04419, 대한민국",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 학동로97길 41 4층": {
+   "status": "ok",
+   "lat": 37.5224034,
+   "lng": 127.0543128,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 학동로43길 38 논현웰스톤아파트 1층 162호": {
+   "status": "ok",
+   "lat": 37.5185967,
+   "lng": 127.0381161,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 송파구 올림픽로 300 롯데월드타워 81층": {
+   "status": "ok",
+   "lat": 37.5126045,
+   "lng": 127.1025533,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 학동로55길 12-12 2층": {
+   "status": "ok",
+   "lat": 37.5190314,
+   "lng": 127.0422384,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 도산대로70길 26 지하 2층": {
+   "status": "ok",
+   "lat": 37.521964,
+   "lng": 127.0450093,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 구남로 21 경동리인뷰2차 상가 301동 3층 311호": {
+   "status": "ok",
+   "lat": 35.1634299,
+   "lng": 129.1612223,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "부산 해운대구 마린시티3로 37 한일오르듀 213~214호": {
+   "status": "ok",
+   "lat": 35.1554922,
+   "lng": 129.1466514,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 종로구 경희궁길 36 8층": {
+   "status": "ok",
+   "lat": 37.5729185,
+   "lng": 126.9700654,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 언주로168길 6 지하1층": {
+   "status": "ok",
+   "lat": 37.5263574,
+   "lng": 127.0339207,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 강남대로 652 신사스퀘어 2층 207호": {
+   "status": "ok",
+   "lat": 37.519459,
+   "lng": 127.0191216,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 도산대로67길 30 2층": {
+   "status": "ok",
+   "lat": 37.5259574,
+   "lng": 127.0445501,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 퇴계로 67 레스케이프호텔 26층": {
+   "status": "ok",
+   "lat": 37.5596722,
+   "lng": 126.9794737,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 성동구 광나루로11길 20 1층 101호": {
+   "status": "ok",
+   "lat": 37.5496469,
+   "lng": 127.0666811,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 논현로136길 11 살롱 드 아난티 2층": {
+   "status": "ok",
+   "lat": 37.5162309,
+   "lng": 127.0311109,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 논현로152길 9 4층": {
+   "status": "ok",
+   "lat": 37.5211401,
+   "lng": 127.0289365,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 중구 퇴계로6가길 30 피크닉 3층": {
+   "status": "ok",
+   "lat": 37.5569762,
+   "lng": 126.9781254,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 언주로152길 15-3 2층": {
+   "status": "ok",
+   "lat": 37.523009,
+   "lng": 127.0348061,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 도산대로63길 18 비케이빌딩 5층": {
+   "status": "ok",
+   "lat": 37.5249666,
+   "lng": 127.0436807,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
+  },
+  "서울 강남구 압구정로80길 19-1 2층": {
+   "status": "ok",
+   "lat": 37.5245011,
+   "lng": 127.0452461,
+   "precision": "exact",
+   "query": "kakao-place",
+   "display": "카카오 장소 정보 확인 좌표",
+   "at": "2026-12-20"
   }
  },
  "queries": {
@@ -20065,9 +21073,15 @@
    "lng": 126.7330195,
    "precision": "region",
    "display": "부안군, 전북특별자치도, 대한민국"
+  },
+  "부산광역시": {
+   "lat": 35.1799528,
+   "lng": 129.0752365,
+   "precision": "region",
+   "display": "부산광역시, 대한민국"
   }
  },
- "updatedAt": "2026-12-19T23:17:20+09:00",
+ "updatedAt": "2026-12-20T01:37:02+09:00",
  "searches": {
   "전남광주통합특별시 강진군 도암면": {
    "result": {

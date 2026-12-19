@@ -51,6 +51,7 @@ fun DetailSheet(
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val michelin = BroadcastFilters.isMichelin(item)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
@@ -65,18 +66,27 @@ fun DetailSheet(
                 BroadcasterBadge(item.broadcaster)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = buildString {
-                        append(item.program)
-                        if (item.episode.isNotBlank()) append(" ").append(item.episode)
+                    text = if (michelin) {
+                        item.channel
+                    } else {
+                        buildString {
+                            append(item.program)
+                            if (item.episode.isNotBlank()) append(" ").append(item.episode)
+                        }
                     },
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
                 )
                 Spacer(Modifier.weight(1f))
+                // 미쉐린은 "미쉐린 3스타 · 서울" / "빕 구르망 · 부산" 처럼 보여 주고, '방송' 문구를 붙이지 않는다.
                 Text(
-                    text = BroadcastFilters.dateChipLabel(item.airDate) + " 방송",
+                    text = if (michelin) BroadcastFilters.headlineLabel(item)
+                    else BroadcastFilters.dateChipLabel(item.airDate) + " 방송",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontWeight = if (michelin) FontWeight.Bold else null,
+                    color = if (michelin) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -108,7 +118,9 @@ fun DetailSheet(
             if (item.mainMenu.isNotBlank() || item.priceNote.isNotBlank()) {
                 HorizontalDivider()
                 LabeledLine("대표 메뉴", item.mainMenu)
-                if (item.priceNote.isNotBlank()) LabeledLine("가격", item.priceNote)
+                if (item.priceNote.isNotBlank()) {
+                    LabeledLine(if (michelin) "등급 · 요리" else "가격", item.priceNote)
+                }
             }
 
             // 블로그 연동: 사진·메뉴판을 바로 볼 수 있게 상세 화면 위쪽에 눈에 띄게 둔다.
@@ -218,7 +230,7 @@ fun DetailSheet(
 
             if (item.summary.isNotBlank()) {
                 HorizontalDivider()
-                Text("방송 소개", style = MaterialTheme.typography.labelMedium,
+                Text(if (michelin) "미쉐린 소개" else "방송 소개", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(item.summary, style = MaterialTheme.typography.bodyMedium)
             }
@@ -244,7 +256,11 @@ fun DetailSheet(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "방영 정보는 방송사 공개 자료와 보도로 확인한 사실만 담았습니다" +
+                    text = (if (michelin) {
+                        "미쉐린 가이드 공식 페이지와 카카오 장소 정보로 확인한 사실만 담았습니다"
+                    } else {
+                        "방영 정보는 방송사 공개 자료와 보도로 확인한 사실만 담았습니다"
+                    }) +
                         if (item.verifiedAt.isNotBlank()) " (확인일 ${item.verifiedAt})" else "",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

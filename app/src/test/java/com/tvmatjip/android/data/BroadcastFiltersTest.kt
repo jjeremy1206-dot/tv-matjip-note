@@ -277,6 +277,77 @@ class BroadcastFiltersTest {
         assertEquals("쯔양", BroadcastFilters.programShortName("쯔양"))
     }
 
+    // ── 미쉐린 가이드(v0.8.0) ────────────────────────────────────
+
+    private fun michelinItem(
+        id: String,
+        program: String,
+        restaurant: String,
+        city: String = "서울"
+    ) = BroadcastItem(
+        id = id,
+        airDate = "2026-03-05",
+        broadcaster = "미쉐린",
+        channel = "미쉐린 가이드 서울 & 부산 2026",
+        program = program,
+        restaurant = restaurant,
+        region = city,
+        address = "$city 어딘가 1",
+        phone = "02-000-0000",
+        mainMenu = "코스",
+        priceNote = "$program · 한식",
+        summary = "소개",
+        sourceUrl = "https://guide.michelin.com/kr/ko/test"
+    )
+
+    private val michelinSample = listOf(
+        michelinItem("m-bib", "빕 구르망", "우래옥"),
+        michelinItem("m-1", "미쉐린 1스타", "하쿠시"),
+        michelinItem("m-1b", "미쉐린 1스타", "기가스"),
+        michelinItem("m-3", "미쉐린 3스타", "밍글스"),
+        michelinItem("m-2", "미쉐린 2스타", "모수"),
+        michelinItem("m-busan", "빕 구르망", "뫼밀집", city = "부산")
+    )
+
+    @Test
+    fun `방송·유튜브 목록은 미쉐린을 제외한다`() {
+        val mixed = sample + michelinSample
+        assertEquals(5, BroadcastFilters.tvOnly(mixed).size)
+        assertTrue(BroadcastFilters.tvOnly(mixed).none { BroadcastFilters.isMichelin(it) })
+        assertEquals(6, BroadcastFilters.michelinOnly(mixed).size)
+        assertEquals(listOf("2026-12-14", "2026-12-12", "2026-12-11"), BroadcastFilters.availableDates(BroadcastFilters.tvOnly(mixed)))
+        assertTrue("미쉐린 방송사가 방송사 목록에 섞이면 안 된다", "미쉐린" !in BroadcastFilters.availableBroadcasters(BroadcastFilters.tvOnly(mixed)))
+        assertTrue("미쉐린 등급이 프로그램 목록에 섞이면 안 된다", "빕 구르망" !in BroadcastFilters.availablePrograms(BroadcastFilters.tvOnly(mixed)))
+    }
+
+    @Test
+    fun `미쉐린 등급과 지역 필터가 각각 동작한다`() {
+        assertEquals(6, BroadcastFilters.byMichelinGrade(michelinSample, null).size)
+        assertEquals(6, BroadcastFilters.byMichelinGrade(michelinSample, "전체").size)
+        assertEquals(listOf("m-3"), BroadcastFilters.byMichelinGrade(michelinSample, "미쉐린 3스타").map { it.id })
+        assertEquals(listOf("m-1", "m-1b").sorted(), BroadcastFilters.byMichelinGrade(michelinSample, "미쉐린 1스타").map { it.id }.sorted())
+        assertEquals(2, BroadcastFilters.byMichelinGrade(michelinSample, "빕 구르망").size)
+        assertEquals(listOf("m-bib", "m-1", "m-1b", "m-3", "m-2"), BroadcastFilters.byMichelinCity(michelinSample, "서울").map { it.id })
+        assertEquals(listOf("m-busan"), BroadcastFilters.byMichelinCity(michelinSample, "부산").map { it.id })
+        assertEquals(1, BroadcastFilters.byMichelinCity(BroadcastFilters.byMichelinGrade(michelinSample, "빕 구르망"), "부산").size)
+        assertEquals(listOf("서울", "부산"), michelinSample.map { BroadcastFilters.michelinCity(it) }.distinct())
+    }
+
+    @Test
+    fun `미쉐린 정렬은 3스타 2스타 1스타 빕 구르망 순이고 같은 등급은 가나다순이다`() {
+        val sorted = BroadcastFilters.sortedMichelin(michelinSample.shuffled())
+        // 빕 구르망 안에서는 '뫼밀집'(ㅁ)이 '우래옥'(ㅇ)보다 먼저 온다.
+        assertEquals(listOf("m-3", "m-2", "m-1b", "m-1", "m-busan", "m-bib"), sorted.map { it.id })
+    }
+
+    @Test
+    fun `미쉐린 라벨은 등급과 지역을 보여주고 방송은 날짜 라벨을 그대로 쓴다`() {
+        assertEquals("미쉐린 3스타 · 서울", BroadcastFilters.michelinLabel(michelinSample.first { it.id == "m-3" }))
+        assertEquals("빕 구르망 · 부산", BroadcastFilters.michelinLabel(michelinSample.first { it.id == "m-busan" }))
+        assertEquals("미쉐린 3스타 · 서울", BroadcastFilters.headlineLabel(michelinSample.first { it.id == "m-3" }))
+        assertEquals("12.14 (월)", BroadcastFilters.headlineLabel(sample.first()))
+    }
+
     @Test
     fun `blogUrl 은 선택 필드로 읽히고 없으면 빈 문자열이다`() {
         val raw = """

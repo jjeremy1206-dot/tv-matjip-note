@@ -90,8 +90,14 @@
   }
 
   function popupHtml(m) {
-    var meta = [m.broadcaster, m.program].filter(Boolean).join(' ');
-    var sub = [formatDate(m.airDate), m.region].filter(Boolean).join(' · ');
+    // v0.8.0: 미쉐린 항목은 방영일 대신 "미쉐린 3스타 · 서울" / "빕 구르망 · 부산"처럼 보여 준다.
+    var isMichelin = String(m.broadcaster || '') === '미쉐린';
+    var meta = isMichelin
+      ? [m.program, m.region].filter(Boolean).join(' · ')
+      : [m.broadcaster, m.program].filter(Boolean).join(' ');
+    var sub = isMichelin
+      ? '미쉐린 가이드 서울 & 부산 2026'
+      : [formatDate(m.airDate), m.region].filter(Boolean).join(' · ');
     var html = '<div class="tv-card">';
     html += '<div class="tv-badge">' + esc(meta || '방송 맛집') + '</div>';
     html += '<div class="tv-title">' + esc(m.name) + '</div>';

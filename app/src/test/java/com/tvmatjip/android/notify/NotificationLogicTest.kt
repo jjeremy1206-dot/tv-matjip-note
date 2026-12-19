@@ -63,6 +63,35 @@ class NotificationLogicTest {
     }
 
     @Test
+    fun `미쉐린 항목은 오늘 방송된 맛집 알림에 잡히지 않는다`() {
+        fun michelin(id: String, date: String, restaurant: String) = BroadcastItem(
+            id = id,
+            airDate = date,
+            broadcaster = "미쉐린",
+            channel = "미쉐린 가이드 서울 & 부산 2026",
+            program = "미쉐린 3스타",
+            restaurant = restaurant,
+            region = "서울"
+        )
+        // 미쉐린 발표일(03.05)이 방송보다 늦거나 최신이어도 알림 날짜는 방송만 본다.
+        val withMichelin = feed() + michelin("mic-1", "2026-12-20", "밍글스") +
+            michelin("mic-2", "2026-03-05", "하쿠시") + michelin("mic-3", "2026-12-18", "모수")
+        assertEquals("2026-12-18", NotificationLogic.latestAirDate(withMichelin))
+        assertEquals("방송 17+6곳만 센다(미쉐린 3곳 제외)", 23, NotificationLogic.countForRegion(withMichelin, "전체"))
+        assertEquals(6, NotificationLogic.countForRegion(withMichelin, "서울"))
+
+        val content = NotificationLogic.build(withMichelin, "전체", todayIso = "2026-12-18")!!
+        assertEquals("오늘 방송된 TV 맛집 17곳이 올라왔어요", content.title)
+        assertFalse(content.body.contains("밍글스"))
+        assertFalse(content.body.contains("모수"))
+        assertFalse(content.body.contains("하쿠시"))
+
+        // 미쉐린만 있으면 알림을 만들지 않는다.
+        assertNull(NotificationLogic.latestAirDate(listOf(michelin("mic-only", "2026-12-20", "밍글스"))))
+        assertNull(NotificationLogic.build(listOf(michelin("mic-only", "2026-12-18", "밍글스")), "전체", todayIso = "2026-12-18"))
+    }
+
+    @Test
     fun `최신 방영일이 마지막 알림 날짜보다 뒤일 때만 새 알림이다`() {
         assertTrue(NotificationLogic.shouldNotify("2026-12-18", "2026-12-17"))
         assertTrue("첫 실행(기록 없음)은 알린다", NotificationLogic.shouldNotify("2026-12-18", null))

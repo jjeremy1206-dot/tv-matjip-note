@@ -36,6 +36,7 @@ fun BroadcastCard(
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val michelin = BroadcastFilters.isMichelin(item)
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -51,9 +52,13 @@ fun BroadcastCard(
                 BroadcasterBadge(item.broadcaster)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = buildString {
-                        append(item.program)
-                        if (item.episode.isNotBlank()) append(" ").append(item.episode)
+                    text = if (michelin) {
+                        item.channel
+                    } else {
+                        buildString {
+                            append(item.program)
+                            if (item.episode.isNotBlank()) append(" ").append(item.episode)
+                        }
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -61,10 +66,13 @@ fun BroadcastCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
+                // 미쉐린은 방영일 날짜 대신 "미쉐린 3스타 · 서울" / "빕 구르망 · 부산" 라벨을 보여 준다.
                 Text(
-                    text = BroadcastFilters.dateChipLabel(item.airDate),
+                    text = BroadcastFilters.headlineLabel(item),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontWeight = if (michelin) FontWeight.Bold else null,
+                    color = if (michelin) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
                     Icon(
@@ -84,12 +92,18 @@ fun BroadcastCard(
             )
 
             Text(
-                text = buildString {
-                    append(item.region)
-                    if (item.corner.isNotBlank()) append(" · ").append(item.corner)
+                text = if (michelin) {
+                    item.address.ifBlank { item.region }
+                } else {
+                    buildString {
+                        append(item.region)
+                        if (item.corner.isNotBlank()) append(" · ").append(item.corner)
+                    }
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (michelin) 2 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis
             )
 
             if (item.mainMenu.isNotBlank()) {

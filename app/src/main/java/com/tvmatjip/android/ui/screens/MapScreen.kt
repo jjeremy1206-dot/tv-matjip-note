@@ -54,7 +54,8 @@ import org.json.JSONObject
  *
  * API 키·유료 결제 없이 동작하도록, 앱에 함께 넣은 Leaflet + MarkerCluster 자산
  * (`assets/map.html`, `assets/map/` 폴더의 js·css)을 WebView 로 띄우고 OpenStreetMap France(osmfr) 타일을 쓴다.
- * - 상단 토글로 '전체 보기' ↔ '현재 필터 적용'(홈의 날짜·지역·방송사·프로그램 필터)을 바꾼다.
+ * - 상단 대분류로 `전체` | `방송·유튜브` | `미쉐린`을 바로 고른다(v0.8.0).
+ *   방송·유튜브는 홈의 날짜·지역·방송사·프로그램 필터를 따르고, 미쉐린은 지도 안의 등급·지역 칩으로 거른다.
  * - 지역 칩(전국·서울·…)을 누르면 해당 권역으로 지도를 옮긴다.
  * - 마커를 누르면 이름·메뉴·방영일·주소 요약 카드가 뜨고, 상세 보기 / 네이버 지도 / 찜하기가 연결된다.
  */
@@ -68,11 +69,23 @@ fun MapScreen(
     val context = LocalContext.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
-    // false = 전체 맛집, true = 홈 화면의 현재 필터(날짜·지역·방송사·프로그램) 적용
-    var filterApplied by rememberSaveable { mutableStateOf(false) }
+    // 지도 대분류(v0.8.0): 전체 | 방송·유튜브 | 미쉐린
+    var scopeName by rememberSaveable { mutableStateOf(MapScope.ALL.name) }
+    val scope = MapScope.entries.firstOrNull { it.name == scopeName } ?: MapScope.ALL
+    // 미쉐린일 때만 쓰는 등급·지역 칩
+    var michelinGrade by rememberSaveable { mutableStateOf<String?>(null) }
+    var michelinCity by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val filteredItems = viewModel.homeItems
-    val sourceItems = if (filterApplied) filteredItems else viewModel.feed.items
+    val sourceItems = when (scope) {
+        MapScope.ALL -> viewModel.feed.items
+        MapScope.BROADCAST -> viewModel.broadcastFilteredItems
+        MapScope.MICHELIN -> BroadcastFilters.sortedMichelin(
+            BroadcastFilters.byMichelinCity(
+                BroadcastFilters.byMichelinGrade(viewModel.michelinItems, michelinGrade),
+                michelinCity
+            )
+        )
+    }
     val markers = remember(sourceItems, viewModel.favorites) {
         MapMarkers.fromItems(sourceItems, viewModel.favorites)
     }
@@ -123,16 +136,13 @@ fun MapScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            FilterChip(
-                selected = !filterApplied,
-                onClick = { filterApplied = false },
-                label = { Text("전체 보기") }
-            )
-            FilterChip(
-                selected = filterApplied,
-                onClick = { filterApplied = true },
-                label = { Text("현재 필터 적용") }
-            )
+            MapScope.entries.forEach { option ->
+                FilterChip(
+                    selected = scope == option,
+                    onClick = { scopeName = option.name },
+                    label = { Text(option.label) }
+                )
+            }
             Spacer(Modifier.weight(1f))
             Text(
                 text = "지도 ${markers.size}곳",
@@ -141,7 +151,7 @@ fun MapScreen(
             )
         }
 
-        if (filterApplied) {
+        if (scope == MapScope.BROADCAST) {
             val activeFilters = buildList {
                 viewModel.selectedDate?.let { add(BroadcastFilters.dateChipLabel(it)) }
                 viewModel.selectedRegion?.let { add(it) }
@@ -150,14 +160,57 @@ fun MapScreen(
             }
             Text(
                 text = if (activeFilters.isEmpty()) {
-                    "홈의 필터가 '전체'라서 전체 맛집을 보여줍니다."
+                    "홈의 방송·유튜브 필터가 '전체'라서 방송·유튜브 맛집 전체를 보여줍니다."
                 } else {
-                    "적용된 필터: " + activeFilters.joinToString(" · ")
+                    "적용된 방송 필터: " + activeFilters.joinToString(" · ")
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
+        }
+
+        if (scope == MapScope.MICHELIN) {
+            // 미쉐린 등급 칩: 전체 · 미쉐린 3스타 · 미쉐린 2스타 · 미쉐린 1스타 · 빕 구르망
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                item(key = "mg:all") {
+                    FilterChip(
+                        selected = michelinGrade == null,
+                        onClick = { michelinGrade = null },
+                        label = { Text("전체") }
+                    )
+                }
+                items(BroadcastFilters.MICHELIN_GRADE_ORDER, key = { "mg:$it" }) { grade ->
+                    FilterChip(
+                        selected = michelinGrade == grade,
+                        onClick = { michelinGrade = if (michelinGrade == grade) null else grade },
+                        label = { Text(grade) }
+                    )
+                }
+            }
+            // 미쉐린 지역 칩: 전체 · 서울 · 부산
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                item(key = "mc:all") {
+                    FilterChip(
+                        selected = michelinCity == null,
+                        onClick = { michelinCity = null },
+                        label = { Text("전체") }
+                    )
+                }
+                items(BroadcastFilters.MICHELIN_CITIES, key = { "mc:$it" }) { city ->
+                    FilterChip(
+                        selected = michelinCity == city,
+                        onClick = { michelinCity = if (michelinCity == city) null else city },
+                        label = { Text(city) }
+                    )
+                }
+            }
         }
 
         // 지역 점프 칩: 전국 · 서울 · 인천 · 경기 · 강원 · 충청 · 전라 · 경상 · 제주
@@ -230,7 +283,7 @@ fun MapScreen(
                         // (OSM France 타일은 max-age 10일이라 한 번 본 지역은 다시 불러오지 않는다.)
                         settings.cacheMode = WebSettings.LOAD_DEFAULT
                         // 지도 타일 서버가 앱을 식별할 수 있도록 우리 앱 이름·버전을 덧붙인다.
-                        settings.userAgentString = settings.userAgentString + " TVMatjipNote/0.7.1"
+                        settings.userAgentString = settings.userAgentString + " TVMatjipNote/0.8.0"
                         setBackgroundColor(Color.rgb(253, 248, 244))
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(
@@ -271,15 +324,25 @@ fun MapScreen(
             if (markers.isEmpty()) {
                 EmptyState(
                     title = "지도에 표시할 맛집이 없어요",
-                    body = if (filterApplied) {
-                        "현재 필터에 좌표가 있는 맛집이 없습니다. '전체 보기'로 바꾸거나 홈에서 필터를 '전체'로 바꿔 보세요."
-                    } else {
-                        "아직 좌표가 채워진 맛집이 없습니다. 상단 새로고침으로 방송 데이터를 다시 받아 보세요."
+                    body = when (scope) {
+                        MapScope.MICHELIN ->
+                            "선택한 등급·지역에 좌표가 있는 미쉐린 레스토랑이 없습니다. 필터를 '전체'로 바꿔 보세요."
+                        MapScope.BROADCAST ->
+                            "방송·유튜브 필터에 좌표가 있는 맛집이 없습니다. '전체'로 바꾸거나 홈의 방송 필터를 '전체'로 바꿔 보세요."
+                        MapScope.ALL ->
+                            "아직 좌표가 채워진 맛집이 없습니다. 상단 새로고침으로 방송 데이터를 다시 받아 보세요."
                     }
                 )
             }
         }
     }
+}
+
+/** 지도 대분류(v0.8.0): 전체 | 방송·유튜브 | 미쉐린 */
+private enum class MapScope(val label: String) {
+    ALL("전체"),
+    BROADCAST("방송·유튜브"),
+    MICHELIN("미쉐린")
 }
 
 /** map.js → Kotlin 콜백. JavascriptInterface 메서드는 브리지 스레드에서 불리므로 메인 스레드로 넘긴다. */

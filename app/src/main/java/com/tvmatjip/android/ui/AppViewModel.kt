@@ -23,6 +23,12 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+/** 홈 맨 위 대분류(v0.8.0): 방송·유튜브 ↔ 미쉐린. */
+enum class FeedCategory(val label: String) {
+    BROADCAST("방송·유튜브"),
+    MICHELIN("미쉐린")
+}
+
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     enum class DataSource { ASSET, REMOTE_CACHE, REMOTE_FRESH }
@@ -47,6 +53,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     var remoteUrl by mutableStateOf(prefs.getString(KEY_REMOTE_URL, null) ?: DEFAULT_REMOTE_URL)
         private set
+
+    /** 홈 맨 위 대분류. 방송·유튜브와 미쉐린을 별도 목록·필터로 나눈다. */
+    var feedCategory by mutableStateOf(FeedCategory.BROADCAST)
+
+    /** 선택한 미쉐린 등급 칩("미쉐린 3스타" 등). null 이면 전체. */
+    var selectedGrade by mutableStateOf<String?>(null)
+
+    /** 선택한 미쉐린 지역 칩("서울"/"부산"). null 이면 전체. */
+    var selectedCity by mutableStateOf<String?>(null)
 
     /** 선택한 방영일(YYYY-MM-DD). null 이면 전체. */
     var selectedDate by mutableStateOf<String?>(null)
@@ -145,15 +160,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     prefs.edit()
                         .putLong(KEY_FETCHED_AT, fetchedAtMillis)
                         .apply()
-                    selectedDate = selectedDate?.takeIf { date -> fetched.items.any { it.airDate == date } }
+                    val fetchedTv = BroadcastFilters.tvOnly(fetched.items)
+                    selectedDate = selectedDate?.takeIf { date -> fetchedTv.any { it.airDate == date } }
                     broadcaster = broadcaster?.takeIf { label ->
-                        fetched.items.any { it.broadcaster.equals(label, ignoreCase = true) }
+                        fetchedTv.any { it.broadcaster.equals(label, ignoreCase = true) }
                     }
                     selectedProgram = selectedProgram?.takeIf { name ->
-                        fetched.items.any { it.program.equals(name, ignoreCase = true) }
+                        fetchedTv.any { it.program.equals(name, ignoreCase = true) }
                     }
                     selectedRegion = selectedRegion?.takeIf { label ->
-                        BroadcastFilters.availableRegions(fetched.items).contains(label)
+                        BroadcastFilters.availableRegions(fetchedTv).contains(label)
                     }
                     applyPendingOpenDate()
                     message = "최신 방송 데이터 ${fetched.items.size}곳을 받았습니다.".takeIf { showResultMessage }
@@ -197,34 +213,43 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ── 필터/목록 ──────────────────────────────────────────────────
 
-    /** 날짜별 방영 건수. 피드가 바뀔 때만 다시 센다(예: 265일 × 1,687곳). */
-    private val dateCountsState = derivedStateOf { BroadcastFilters.countByDate(feed.items) }
+    /** 방송·유튜브 항목만(미쉐린 제외). 날짜·방송사·프로그램·지역 필터와 달력은 이 목록을 본다. */
+    private val broadcastItemsState = derivedStateOf { BroadcastFilters.tvOnly(feed.items) }
+    val broadcastItems: List<BroadcastItem> get() = broadcastItemsState.value
+    val broadcastTotalCount: Int get() = broadcastItemsState.value.size
+
+    /** 미쉐린 항목만. */
+    private val michelinItemsState = derivedStateOf { BroadcastFilters.michelinOnly(feed.items) }
+    val michelinItems: List<BroadcastItem> get() = michelinItemsState.value
+    val michelinTotalCount: Int get() = michelinItemsState.value.size
+
+    /** 날짜별 방영 건수. 피드가 바뀔 때만 다시 센다(예: 265일 × 2,135곳). 미쉐린 날짜는 제외한다. */
+    private val dateCountsState = derivedStateOf { BroadcastFilters.countByDate(broadcastItemsState.value) }
     val dateCounts: Map<String, Int> get() = dateCountsState.value
 
     /** 날짜별 건수(최근 순). 화면·설정이 읽을 때마다 다시 만들지 않고 피드가 바뀔 때만 만든다. */
     private val dateOptionsState = derivedStateOf { dateCountsState.value.keys.toList() }
     val dateOptions: List<String> get() = dateOptionsState.value
 
-    private val broadcasterOptionsState = derivedStateOf { BroadcastFilters.availableBroadcasters(feed.items) }
+    private val broadcasterOptionsState = derivedStateOf { BroadcastFilters.availableBroadcasters(broadcastItemsState.value) }
     val broadcasterOptions: List<String> get() = broadcasterOptionsState.value
 
-    private val programOptionsState = derivedStateOf { BroadcastFilters.availablePrograms(feed.items) }
+    private val programOptionsState = derivedStateOf { BroadcastFilters.availablePrograms(broadcastItemsState.value) }
     val programOptions: List<String> get() = programOptionsState.value
 
-    private val regionOptionsState = derivedStateOf { BroadcastFilters.availableRegions(feed.items) }
+    private val regionOptionsState = derivedStateOf { BroadcastFilters.availableRegions(broadcastItemsState.value) }
     val regionOptions: List<String> get() = regionOptionsState.value
 
     /**
-     * 홈 목록. 필터 조건(feed·날짜·방송사·프로그램·지역)이 바뀔 때만 다시 계산하고,
-     * 같은 조건에서 재구성될 때는 캐시된 목록을 돌려준다(1,687곳 스크롤 끊김 방지).
-     * 모든 필터는 AND 로 함께 걸린다.
+     * 방송·유튜브 홈 목록. 필터 조건(feed·날짜·방송사·프로그램·지역)이 바뀔 때만 다시 계산하고,
+     * 같은 조건에서 재구성될 때는 캐시된 목록을 돌려준다. 모든 필터는 AND 로 함께 걸린다.
      */
-    private val homeItemsState = derivedStateOf {
+    private val broadcastHomeItemsState = derivedStateOf {
         BroadcastFilters.sortedForDisplay(
             BroadcastFilters.byRegion(
                 BroadcastFilters.byProgram(
                     BroadcastFilters.byBroadcaster(
-                        BroadcastFilters.byDate(feed.items, selectedDate),
+                        BroadcastFilters.byDate(broadcastItemsState.value, selectedDate),
                         broadcaster
                     ),
                     selectedProgram
@@ -233,14 +258,32 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             )
         )
     }
-    val homeItems: List<BroadcastItem> get() = homeItemsState.value
+    val broadcastFilteredItems: List<BroadcastItem> get() = broadcastHomeItemsState.value
+
+    /** 미쉐린 홈 목록: 등급 필터 → 지역 필터 → 3스타→2스타→1스타→빕 구르망, 같은 등급은 가나다순. */
+    private val michelinHomeItemsState = derivedStateOf {
+        BroadcastFilters.sortedMichelin(
+            BroadcastFilters.byMichelinCity(
+                BroadcastFilters.byMichelinGrade(michelinItemsState.value, selectedGrade),
+                selectedCity
+            )
+        )
+    }
+    val michelinFilteredItems: List<BroadcastItem> get() = michelinHomeItemsState.value
+
+    /** 홈 목록: 현재 대분류(방송·유튜브 / 미쉐린)에 맞는 목록을 돌려준다. */
+    val homeItems: List<BroadcastItem>
+        get() = when (feedCategory) {
+            FeedCategory.BROADCAST -> broadcastHomeItemsState.value
+            FeedCategory.MICHELIN -> michelinHomeItemsState.value
+        }
 
     private val searchResultsState = derivedStateOf {
-        BroadcastFilters.sortedForDisplay(
+        val tv = BroadcastFilters.sortedForDisplay(
             BroadcastFilters.byRegion(
                 BroadcastFilters.byProgram(
                     BroadcastFilters.byBroadcaster(
-                        BroadcastFilters.search(feed.items, query),
+                        BroadcastFilters.search(broadcastItemsState.value, query),
                         broadcaster
                     ),
                     selectedProgram
@@ -248,6 +291,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 selectedRegion
             )
         )
+        val michelin = BroadcastFilters.sortedMichelin(
+            BroadcastFilters.byMichelinCity(
+                BroadcastFilters.byMichelinGrade(
+                    BroadcastFilters.search(michelinItemsState.value, query),
+                    selectedGrade
+                ),
+                selectedCity
+            )
+        )
+        tv + michelin
     }
     val searchResults: List<BroadcastItem> get() = searchResultsState.value
 
@@ -260,6 +313,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val itemIndexState = derivedStateOf { feed.items.associateBy { it.id } }
     fun itemById(id: String): BroadcastItem? = itemIndexState.value[id]
 
+    /** 설정 화면에 보여 줄 전체 수집 수(방송·유튜브 + 미쉐린). */
     val totalCount: Int get() = feed.items.size
 
     /** 설정 화면용 방영일 요약: "2026-01-02 ~ 2026-12-18 · 265일" (없으면 "없음"). */
@@ -336,6 +390,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         selectedRegion = null
         broadcaster = null
         selectedProgram = null
+        feedCategory = FeedCategory.BROADCAST
         selectedDate = target
         message = "${BroadcastFilters.dateChipLabel(target)} 방영 맛집 ${dateCounts[target] ?: 0}곳을 열었습니다."
     }
