@@ -113,6 +113,18 @@ object CalendarGrid {
         return "${fullDateLabel(selectedDate)} · ${counts[selectedDate] ?: 0}곳"
     }
 
+    /**
+     * 컴팩트 1줄 날짜 바(v0.8.2) 문구.
+     * - 전체 날짜: "전체 날짜 · 총 2,135곳"
+     * - 날짜 선택: "2026-12-18 (금) · 17곳"
+     */
+    fun selectorBarLabel(selectedDate: String?, counts: Map<String, Int>, totalCount: Int): String {
+        if (selectedDate == null) {
+            return "전체 날짜 · 총 ${String.format(Locale.KOREA, "%,d", totalCount)}곳"
+        }
+        return selectorTitle(selectedDate, counts)
+    }
+
     /** 상단 날짜 선택 버튼의 보조 문구 */
     fun selectorSubtitle(selectedDate: String?, counts: Map<String, Int>, totalCount: Int): String {
         return if (selectedDate == null) {

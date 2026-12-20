@@ -164,4 +164,16 @@ class CalendarGridTest {
             CalendarGrid.selectorSubtitle("2026-12-18", counts, 1687)
         )
     }
+
+    @Test
+    fun `컴팩트 날짜 바 문구는 전체 날짜와 건수를 한 줄로 보여 준다`() {
+        assertEquals(
+            "전체 날짜 · 총 1,687곳",
+            CalendarGrid.selectorBarLabel(null, counts, 1687)
+        )
+        assertEquals(
+            "2026-12-18 (금) · 17곳",
+            CalendarGrid.selectorBarLabel("2026-12-18", counts, 1687)
+        )
+    }
 }

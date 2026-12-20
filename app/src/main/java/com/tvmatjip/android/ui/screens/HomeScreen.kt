@@ -1,7 +1,8 @@
 package com.tvmatjip.android.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,13 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.LiveTv
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
@@ -50,9 +51,11 @@ import com.tvmatjip.android.ui.components.BroadcastCard
 import com.tvmatjip.android.ui.components.DateCalendarSheet
 
 /**
- * 홈(v0.8.0): 맨 위 대분류 탭 [방송·유튜브 | 미쉐린].
- * - 방송·유튜브: 날짜 선택(달력) + 지역 + 방송사 + 프로그램 칩 + 방송 맛집 목록(미쉐린 제외)
- * - 미쉐린: 등급 칩(전체·3스타·2스타·1스타·빕 구르망) + 지역 칩(전체·서울·부산) + 등급 순 목록
+ * 홈(v0.8.2 컴팩트 상단):
+ * - 맨 위 대분류 탭 [방송·유튜브 | 미쉐린] 만 화면에 고정(슬림 34dp).
+ * - 날짜 바(1줄)·지역/방송사/프로그램(또는 미쉐린 등급/지역) 칩·요약 줄은
+ *   목록(LazyColumn) 머리말로 들어가 세로 높이를 크게 줄였다. 위로 스크롤하면
+ *   필터가 접히고 카드가 화면을 넓게 쓴다. 대분류를 바꾸면 맨 위(필터)부터 다시 보인다.
  */
 @Composable
 fun HomeScreen(
@@ -66,215 +69,148 @@ fun HomeScreen(
     val michelinMode = viewModel.feedCategory == FeedCategory.MICHELIN
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // 대분류 전환 세그먼트: 방송·유튜브 | 미쉐린
+        // 대분류 전환 세그먼트(슬림): 방송·유튜브 | 미쉐린
         CategoryTabs(
             selected = viewModel.feedCategory,
             onSelect = { viewModel.feedCategory = it }
         )
 
-        if (!michelinMode) {
-            // 상단 날짜 선택: 누르면 월간 달력이 열린다.
-            DateSelector(
-                selectedDate = viewModel.selectedDate,
-                counts = counts,
-                totalCount = viewModel.broadcastTotalCount,
-                onClick = { showCalendar = true }
-            )
-
-            // 지역 칩: 전국을 8개 권역(서울·인천·경기·강원·충청·전라·경상·제주)으로 묶어 거른다.
-            // 날짜·방송사·프로그램 필터와 AND 로 함께 걸린다.
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "r:all") {
-                    FilterChip(
-                        selected = viewModel.selectedRegion == null,
-                        onClick = { viewModel.selectedRegion = null },
-                        label = { Text("전체") }
-                    )
-                }
-                items(viewModel.regionOptions, key = { "r:$it" }) { region ->
-                    FilterChip(
-                        selected = viewModel.selectedRegion == region,
-                        onClick = {
-                            viewModel.selectedRegion =
-                                if (viewModel.selectedRegion == region) null else region
-                        },
-                        label = { Text(region) }
-                    )
-                }
-            }
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "b:all") {
-                    FilterChip(
-                        selected = viewModel.broadcaster == null,
-                        onClick = { viewModel.broadcaster = null },
-                        label = { Text("방송사 전체") }
-                    )
-                }
-                items(viewModel.broadcasterOptions, key = { "b:$it" }) { name ->
-                    FilterChip(
-                        selected = viewModel.broadcaster == name,
-                        onClick = {
-                            viewModel.broadcaster = if (viewModel.broadcaster == name) null else name
-                        },
-                        label = { Text(name) }
-                    )
-                }
-            }
-
-            // 프로그램 칩: 데이터에 있는 맛집 프로그램이 빠짐없이 나온다.
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "p:all") {
-                    FilterChip(
-                        selected = viewModel.selectedProgram == null,
-                        onClick = { viewModel.selectedProgram = null },
-                        label = { Text("프로그램 전체") }
-                    )
-                }
-                items(viewModel.programOptions, key = { "p:$it" }) { program ->
-                    FilterChip(
-                        selected = viewModel.selectedProgram == program,
-                        onClick = {
-                            viewModel.selectedProgram =
-                                if (viewModel.selectedProgram == program) null else program
-                        },
-                        label = { Text(BroadcastFilters.programShortName(program)) }
-                    )
-                }
-            }
-        } else {
-            // 미쉐린 등급 칩: 전체 · 미쉐린 3스타 · 미쉐린 2스타 · 미쉐린 1스타 · 빕 구르망
-            LazyRow(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "g:all") {
-                    FilterChip(
-                        selected = viewModel.selectedGrade == null,
-                        onClick = { viewModel.selectedGrade = null },
-                        label = { Text("전체") }
-                    )
-                }
-                items(BroadcastFilters.MICHELIN_GRADE_ORDER, key = { "g:$it" }) { grade ->
-                    FilterChip(
-                        selected = viewModel.selectedGrade == grade,
-                        onClick = {
-                            viewModel.selectedGrade =
-                                if (viewModel.selectedGrade == grade) null else grade
-                        },
-                        label = { Text(grade) }
-                    )
-                }
-            }
-
-            // 미쉐린 지역 칩: 전체 · 서울 · 부산
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "mc:all") {
-                    FilterChip(
-                        selected = viewModel.selectedCity == null,
-                        onClick = { viewModel.selectedCity = null },
-                        label = { Text("전체") }
-                    )
-                }
-                items(BroadcastFilters.MICHELIN_CITIES, key = { "mc:$it" }) { city ->
-                    FilterChip(
-                        selected = viewModel.selectedCity == city,
-                        onClick = {
-                            viewModel.selectedCity =
-                                if (viewModel.selectedCity == city) null else city
-                        },
-                        label = { Text(city) }
-                    )
-                }
-            }
-        }
-
+        // 새로고침 중에는 목록 위에 얇은 진행 막대만 띄운다.
         if (viewModel.loading) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "${items.size}곳",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = if (michelinMode) "미쉐린 가이드 서울 & 부산 2026" else viewModel.dataSourceLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = "갱신 " + viewModel.lastUpdatedLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        // 미쉐린 탭 상단 비공식 면책 안내(v0.8.1): 미쉐린 가이드와 제휴·관계가 없음을 알린다.
-        if (michelinMode) {
-            Surface(
+            LinearProgressIndicator(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-            ) {
-                Text(
-                    text = "본 앱은 미쉐린 가이드(MICHELIN Guide)와 제휴·관련 없는 비공식 정보 앱입니다.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                )
-            }
+                    .height(2.dp)
+            )
         }
 
-        // 목록/빈 화면은 배너 위의 남은 공간만 차지한다(weight(1f)) → 배너가 콘텐츠를 가리지 않는다.
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            if (items.isEmpty()) {
-                if (michelinMode) {
-                    EmptyState(
-                        title = "조건에 맞는 미쉐린 레스토랑이 없어요",
-                        body = "등급·지역 칩을 '전체'로 바꿔 보세요. 2026 미쉐린 가이드 서울·부산 셀렉션에서 선정한 곳만 모았습니다."
-                    )
+        // 대분류가 바뀌면 스크롤을 맨 위(필터부터)로 되돌린다.
+        key(viewModel.feedCategory) {
+            // 목록/빈 화면은 배너 위의 남은 공간만 차지한다(weight(1f)) → 배너가 콘텐츠를 가리지 않는다.
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 24.dp)
+            ) {
+                if (!michelinMode) {
+                    // 컴팩트 날짜 바: 누르면 월간 달력이 열린다.
+                    item(key = "date") {
+                        CompactDateSelector(
+                            label = CalendarGrid.selectorBarLabel(
+                                viewModel.selectedDate,
+                                counts,
+                                viewModel.broadcastTotalCount
+                            ),
+                            selected = viewModel.selectedDate != null,
+                            onClick = { showCalendar = true }
+                        )
+                    }
+
+                    // 지역 칩: 전국을 8개 권역(서울·인천·경기·강원·충청·전라·경상·제주)으로 묶어 거른다.
+                    // 날짜·방송사·프로그램 필터와 AND 로 함께 걸린다.
+                    item(key = "filter-region") {
+                        CompactChipRow(
+                            options = viewModel.regionOptions,
+                            allLabel = "전체",
+                            selected = viewModel.selectedRegion,
+                            label = { it },
+                            keyPrefix = "r",
+                            onSelect = { viewModel.selectedRegion = it }
+                        )
+                    }
+
+                    item(key = "filter-broadcaster") {
+                        CompactChipRow(
+                            options = viewModel.broadcasterOptions,
+                            allLabel = "방송사 전체",
+                            selected = viewModel.broadcaster,
+                            label = { it },
+                            keyPrefix = "b",
+                            onSelect = { viewModel.broadcaster = it }
+                        )
+                    }
+
+                    // 프로그램 칩: 데이터에 있는 맛집 프로그램이 빠짐없이 나온다.
+                    item(key = "filter-program") {
+                        CompactChipRow(
+                            options = viewModel.programOptions,
+                            allLabel = "프로그램 전체",
+                            selected = viewModel.selectedProgram,
+                            label = { BroadcastFilters.programShortName(it) },
+                            keyPrefix = "p",
+                            onSelect = { viewModel.selectedProgram = it }
+                        )
+                    }
                 } else {
-                    EmptyState(
-                        title = "이 날짜에는 아직 정보가 없어요",
-                        body = BroadcastFilters.emptyMessage(
-                            viewModel.selectedDate,
-                            viewModel.broadcaster,
-                            viewModel.selectedProgram,
-                            viewModel.selectedRegion
-                        ) +
-                            "\n방송이 없는 날이거나 수집 전일 수 있습니다. 지역·방송사·프로그램 칩을 '전체'로 바꿔 보세요."
+                    // 미쉐린 등급 칩: 전체 · 미쉐린 3스타 · 미쉐린 2스타 · 미쉐린 1스타 · 빕 구르망
+                    item(key = "filter-grade") {
+                        CompactChipRow(
+                            options = BroadcastFilters.MICHELIN_GRADE_ORDER,
+                            allLabel = "전체",
+                            selected = viewModel.selectedGrade,
+                            label = { it },
+                            keyPrefix = "g",
+                            onSelect = { viewModel.selectedGrade = it }
+                        )
+                    }
+
+                    // 미쉐린 지역 칩: 전체 · 서울 · 부산
+                    item(key = "filter-city") {
+                        CompactChipRow(
+                            options = BroadcastFilters.MICHELIN_CITIES,
+                            allLabel = "전체",
+                            selected = viewModel.selectedCity,
+                            label = { it },
+                            keyPrefix = "mc",
+                            onSelect = { viewModel.selectedCity = it }
+                        )
+                    }
+                }
+
+                // 건수·데이터 출처·갱신 시각 요약 줄(상하 여백 최소화)
+                item(key = "summary") {
+                    SummaryRow(
+                        count = items.size,
+                        sourceLabel = if (michelinMode) "미쉐린 가이드 서울 & 부산 2026" else viewModel.dataSourceLabel,
+                        updatedLabel = viewModel.lastUpdatedLabel
                     )
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
+
+                // 미쉐린 탭 상단 비공식 면책 안내(v0.8.1 유지)
+                if (michelinMode) {
+                    item(key = "michelin-disclaimer") {
+                        MichelinDisclaimer()
+                    }
+                }
+
+                if (items.isEmpty()) {
+                    item(key = "empty") {
+                        if (michelinMode) {
+                            EmptyState(
+                                title = "조건에 맞는 미쉐린 레스토랑이 없어요",
+                                body = "등급·지역 칩을 '전체'로 바꿔 보세요. 2026 미쉐린 가이드 서울·부산 셀렉션에서 선정한 곳만 모았습니다.",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp)
+                            )
+                        } else {
+                            EmptyState(
+                                title = "이 날짜에는 아직 정보가 없어요",
+                                body = BroadcastFilters.emptyMessage(
+                                    viewModel.selectedDate,
+                                    viewModel.broadcaster,
+                                    viewModel.selectedProgram,
+                                    viewModel.selectedRegion
+                                ) +
+                                    "\n방송이 없는 날이거나 수집 전일 수 있습니다. 지역·방송사·프로그램 칩을 '전체'로 바꿔 보세요.",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp)
+                            )
+                        }
+                    }
+                } else {
                     items(
                         items,
                         key = { (if (michelinMode) "m:" else "b:") + it.id },
@@ -284,7 +220,8 @@ fun HomeScreen(
                             item = item,
                             isFavorite = viewModel.isFavorite(item.id),
                             onOpen = { onOpen(item) },
-                            onToggleFavorite = { viewModel.toggleFavorite(item.id) }
+                            onToggleFavorite = { viewModel.toggleFavorite(item.id) },
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 5.dp, bottom = 5.dp)
                         )
                     }
                 }
@@ -305,113 +242,229 @@ fun HomeScreen(
     }
 }
 
-/** 맨 위 대분류 세그먼트: 방송·유튜브 | 미쉐린 */
+/** 맨 위 대분류 세그먼트(슬림 34dp): 방송·유튜브 | 미쉐린 */
 @Composable
 private fun CategoryTabs(
     selected: FeedCategory,
     onSelect: (FeedCategory) -> Unit
 ) {
     val categories = listOf(FeedCategory.BROADCAST, FeedCategory.MICHELIN)
+    val colorScheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         categories.forEach { category ->
             val active = category == selected
-            Surface(
-                onClick = { onSelect(category) },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                border = BorderStroke(
-                    1.dp,
-                    if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                ),
-                tonalElevation = 0.dp
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(34.dp)
+                    .clip(shape)
+                    .background(if (active) colorScheme.primary else colorScheme.surface)
+                    .border(
+                        1.dp,
+                        if (active) colorScheme.primary else colorScheme.outlineVariant,
+                        shape
+                    )
+                    .clickable { onSelect(category) },
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = category.label,
-                    modifier = Modifier.padding(vertical = 10.dp),
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (active) colorScheme.onPrimary else colorScheme.onSurfaceVariant
                 )
             }
         }
     }
 }
 
-/** 상단 날짜 선택 버튼. 현재 선택된 날짜(또는 전체 날짜)와 건수를 보여주고 누르면 달력을 연다. */
+/**
+ * 컴팩트 1줄 날짜 바(v0.8.2): "전체 날짜 · 총 2,135곳" 처럼 한 줄로 보여주고
+ * 누르면 달력 바텀시트를 연다. 높이 36dp.
+ */
 @Composable
-private fun DateSelector(
-    selectedDate: String?,
-    counts: Map<String, Int>,
-    totalCount: Int,
+private fun CompactDateSelector(
+    label: String,
+    selected: Boolean,
     onClick: () -> Unit
 ) {
-    val selected = selectedDate != null
     val colorScheme = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
+    val shape = RoundedCornerShape(10.dp)
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) colorScheme.primaryContainer.copy(alpha = 0.55f) else colorScheme.surface,
-        border = BorderStroke(
-            1.dp,
-            if (selected) colorScheme.primary.copy(alpha = 0.45f) else colorScheme.outlineVariant
-        ),
-        tonalElevation = 0.dp
+            .padding(start = 12.dp, end = 12.dp, top = 3.dp)
+            .height(36.dp)
+            .clip(shape)
+            .background(if (selected) colorScheme.primaryContainer.copy(alpha = 0.55f) else colorScheme.surface)
+            .border(
+                1.dp,
+                if (selected) colorScheme.primary.copy(alpha = 0.45f) else colorScheme.outlineVariant,
+                shape
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(colorScheme.primary.copy(alpha = 0.13f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.CalendarMonth,
-                    contentDescription = null,
-                    tint = colorScheme.primary,
-                    modifier = Modifier.size(21.dp)
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = CalendarGrid.selectorTitle(selectedDate, counts),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colorScheme.onSurface
-                )
-                Spacer(Modifier.height(1.dp))
-                Text(
-                    text = CalendarGrid.selectorSubtitle(selectedDate, counts, totalCount),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                imageVector = Icons.Filled.ArrowDropDown,
-                contentDescription = "달력에서 날짜 선택",
-                tint = colorScheme.onSurfaceVariant
+        Icon(
+            imageVector = Icons.Outlined.CalendarMonth,
+            contentDescription = null,
+            tint = colorScheme.primary,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.Filled.ArrowDropDown,
+            contentDescription = "달력에서 날짜 선택",
+            tint = colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+/** 칩 한 줄(가로 스크롤). 맨 앞에 '전체' 칩을 두고, 선택된 칩을 다시 누르면 해제한다. */
+@Composable
+private fun <T> CompactChipRow(
+    options: List<T>,
+    allLabel: String,
+    selected: T?,
+    label: (T) -> String,
+    keyPrefix: String,
+    onSelect: (T?) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 3.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        item(key = "$keyPrefix:all") {
+            CompactFilterChip(
+                label = allLabel,
+                selected = selected == null,
+                onClick = { onSelect(null) }
+            )
+        }
+        items(options, key = { "$keyPrefix:$it" }) { option ->
+            CompactFilterChip(
+                label = label(option),
+                selected = selected == option,
+                onClick = { onSelect(if (selected == option) null else option) }
             )
         }
     }
 }
 
+/** 슬림 필터 칩(높이 28dp). Material 기본 FilterChip 보다 세로 여백을 크게 줄였다. */
 @Composable
-fun EmptyState(title: String, body: String) {
-    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+private fun CompactFilterChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = Modifier
+            .height(28.dp)
+            .clip(shape)
+            .background(if (selected) colorScheme.primaryContainer.copy(alpha = 0.75f) else colorScheme.surface)
+            .border(
+                1.dp,
+                if (selected) colorScheme.primary.copy(alpha = 0.35f) else colorScheme.outlineVariant,
+                shape
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+            maxLines = 1
+        )
+    }
+}
+
+/** 건수 · 데이터 출처 · 갱신 시각 한 줄 요약 */
+@Composable
+private fun SummaryRow(
+    count: Int,
+    sourceLabel: String,
+    updatedLabel: String
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 1.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "${count}곳",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = sourceLabel,
+            style = MaterialTheme.typography.labelSmall,
+            color = colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = "갱신 $updatedLabel",
+            style = MaterialTheme.typography.labelSmall,
+            color = colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+    }
+}
+
+/** 미쉐린 탭 비공식 면책 안내(v0.8.1 유지, 여백만 컴팩트하게) */
+@Composable
+private fun MichelinDisclaimer() {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 1.dp),
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+    ) {
+        Text(
+            text = "본 앱은 미쉐린 가이드(MICHELIN Guide)와 제휴·관련 없는 비공식 정보 앱입니다.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+    }
+}
+
+@Composable
+fun EmptyState(title: String, body: String, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Outlined.LiveTv,
