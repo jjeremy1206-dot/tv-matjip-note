@@ -1,9 +1,31 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T01:54:23+09:00",
+  "updatedAt": "2026-12-20T21:21:46+09:00",
   "generatedBy": "github-actions-collector",
   "notes": "방송사 공개 자료와 방송 직후 보도로 확인한 사실 정보만 수록합니다. 확인되지 않은 주소·전화·가격은 비워 두고, 각 항목에 원문 출처 링크를 붙입니다.",
   "items": [
+    {
+      "id": "yt-tzuyang-20261220-굴한마당",
+      "airDate": "2026-12-20",
+      "broadcaster": "유튜브",
+      "channel": "tzuyang쯔양",
+      "program": "쯔양",
+      "episode": "",
+      "corner": "",
+      "restaurant": "굴한마당",
+      "region": "서울 강동구",
+      "address": "서울특별시 강동구 양재대로147길 9 (명일동 312-45)",
+      "phone": "02-427-9433",
+      "mainMenu": "굴찜 · 모둠찜 · 굴밥 · 전복라면",
+      "priceNote": "굴찜 60,000원, 모둠찜 70,000원, 굴밥 12,000원, 전복라면 7,000원",
+      "summary": "서울 강동구 명일동의 굴 전문점. 여수산 굴을 가득 쪄내는 굴찜과 굴밥·라면이 대표 메뉴다. 쯔양이 2026-12-20 영상에서 굴찜 3판(약 211개)과 굴밥·라면을 먹었다.",
+      "sourceUrl": "https://www.youtube.com/watch?v=FVpGl_E1tbI",
+      "sourceName": "tzuyang쯔양 (YouTube)",
+      "verifiedAt": "2026-12-20",
+      "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EA%B5%B4%ED%95%9C%EB%A7%88%EB%8B%B9%20%EA%B0%95%EB%8F%99%20%EC%AF%94%EC%96%91",
+      "lat": 37.5521826,
+      "lng": 127.1433804
+    },
     {
       "id": "kbs-dongne-399-elliseu-jeongwon",
       "airDate": "2026-12-19",
