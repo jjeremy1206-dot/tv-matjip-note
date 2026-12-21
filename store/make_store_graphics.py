@@ -25,7 +25,13 @@ FEATURE_OUT = ROOT / "feature-graphic-1024x500.png"
 
 FEATURE_W, FEATURE_H = 1024, 500
 TITLE = "TV맛집노트"
-SUBTITLE = "TV에 나온 맛집을 날짜별로"
+# 부제(2026-12-21): 유튜브 셀럽·미쉐린 가이드 수록 맛집까지 담는다는 점을 알린다.
+# '미쉐린 공식'·'미쉐린 선정 앱' 같은 제휴 오인 문구는 쓰지 않는다('수록'은 사실 표기).
+SUBTITLE = "TV·유튜브에 나온 맛집, 미쉐린 가이드 수록 맛집까지 한 번에"
+# 한 줄로는 텍스트 영역(약 470px)에 들어가지 않아 쉼표 뒤에서 두 줄로 나눈다.
+SUBTITLE_LINES = ["TV·유튜브에 나온 맛집,", "미쉐린 가이드 수록 맛집까지 한 번에"]
+# 글자가 가장자리 잘림 영역에 걸리지 않도록 남기는 오른쪽 여백(px)
+SAFE_RIGHT_MARGIN = 44
 
 
 def make_icon(logo: Image.Image) -> None:
@@ -74,13 +80,14 @@ def make_feature_graphic(logo: Image.Image) -> None:
     logo = logo.convert("RGB")
     coef = fit_background_model(logo)
 
-    logo_size = 500  # 세로를 캔버스 높이에 꽉 채운다
+    logo_size = 468  # 부제 두 줄이 들어가도록 로고를 살짝 줄인다(세로 가운데 정렬)
     scale = logo_size / logo.size[1]
-    ox = 28  # 로고 왼쪽 여백
+    ox = 22  # 로고 왼쪽 여백
+    oy = (FEATURE_H - logo_size) // 2
     bg = render_background(coef, FEATURE_W, FEATURE_H, scale, ox)
     canvas = Image.fromarray((bg * 255).round().astype(np.uint8), mode="RGB")
 
-    # 로고를 500×500 으로 줄여 붙이고, 경계 14px 는 페더링해 배경과 자연스럽게 잇는다.
+    # 로고를 468×468 로 줄여 가운데에 붙이고, 경계 14px 는 페더링해 배경과 자연스럽게 잇는다.
     small = logo.resize((logo_size, logo_size), Image.LANCZOS)
     feather = 14
     mask = Image.new("L", (logo_size, logo_size), 255)
@@ -88,14 +95,14 @@ def make_feature_graphic(logo: Image.Image) -> None:
     for i in range(feather):
         alpha = int(255 * (i + 1) / (feather + 1))
         md.rectangle([i, i, logo_size - 1 - i, logo_size - 1 - i], outline=alpha)
-    canvas.paste(small, (ox, 0), mask)
+    canvas.paste(small, (ox, oy), mask)
 
     draw = ImageDraw.Draw(canvas)
 
     # ── 텍스트: 시스템 한글 폰트(Noto Sans CJK KR)로 렌더링. 굵기는 stroke 로 보강 ──
-    text_left = ox + logo_size + 26
-    text_right = FEATURE_W - 30
-    max_text_w = text_right - text_left  # 440px
+    text_left = ox + logo_size + 24
+    text_right = FEATURE_W - SAFE_RIGHT_MARGIN
+    max_text_w = text_right - text_left
 
     def fit_font(text: str, start: int, min_size: int, stroke: int) -> ImageFont.FreeTypeFont:
         size = start
@@ -108,7 +115,20 @@ def make_feature_graphic(logo: Image.Image) -> None:
         return ImageFont.truetype(FONT_REGULAR, min_size)
 
     title_font = fit_font(TITLE, 88, 48, stroke=3)
-    sub_font = fit_font(SUBTITLE, 33, 22, stroke=1)
+    # 부제는 모든 줄이 같은 크기로 텍스트 영역 안에 들어가는 가장 큰 크기를 쓴다.
+    sub_lines = SUBTITLE_LINES if " ".join(SUBTITLE_LINES) == SUBTITLE else [SUBTITLE]
+    sub_size = 32
+    while sub_size > 18:
+        f = ImageFont.truetype(FONT_REGULAR, sub_size)
+        if all(
+            draw.textbbox((0, 0), line, font=f, stroke_width=1)[2]
+            - draw.textbbox((0, 0), line, font=f, stroke_width=1)[0]
+            <= max_text_w
+            for line in sub_lines
+        ):
+            break
+        sub_size -= 1
+    sub_font = ImageFont.truetype(FONT_REGULAR, sub_size)
 
     def draw_text_with_shadow(
         pos: tuple[int, int],
@@ -132,28 +152,33 @@ def make_feature_graphic(logo: Image.Image) -> None:
         canvas.paste(Image.alpha_composite(canvas.convert("RGBA"), layer).convert("RGB"), (0, 0))
         return draw.textbbox((x, y), text, font=font, stroke_width=stroke)
 
-    # 세로 가운데 정렬: 제목+부제 블록 높이 계산
+    # 세로 가운데 정렬: 제목 + 부제(1~2줄) 블록 높이 계산
     tb = draw.textbbox((0, 0), TITLE, font=title_font, stroke_width=3)
-    sb = draw.textbbox((0, 0), SUBTITLE, font=sub_font, stroke_width=1)
-    gap = 18
+    sbs = [draw.textbbox((0, 0), line, font=sub_font, stroke_width=1) for line in sub_lines]
+    gap = 16
+    sub_line_gap = 8
     title_h = tb[3] - tb[1]
-    sub_h = sb[3] - sb[1]
+    line_h = max(sb[3] - sb[1] for sb in sbs)
+    sub_h = line_h * len(sub_lines) + sub_line_gap * (len(sub_lines) - 1)
     total_h = title_h + gap + sub_h
     top = (FEATURE_H - total_h) // 2
     title_y = top - tb[1]
-    sub_y = top + title_h + gap - sb[1]
 
-    # 제목은 가운데 정렬 (텍스트 영역 기준)
+    # 제목·부제 모두 텍스트 영역 기준 가운데 정렬
     tbbox = draw.textbbox((0, 0), TITLE, font=title_font, stroke_width=3)
     tx = text_left + (max_text_w - (tbbox[2] - tbbox[0])) // 2 - tbbox[0]
-    sbbox = draw.textbbox((0, 0), SUBTITLE, font=sub_font, stroke_width=1)
-    sx = text_left + (max_text_w - (sbbox[2] - sbbox[0])) // 2 - sbbox[0]
-
     draw_text_with_shadow((tx, title_y), TITLE, title_font, (255, 255, 255, 255), stroke=3)
-    draw_text_with_shadow((sx, sub_y), SUBTITLE, sub_font, (255, 255, 255, 235), stroke=1)
 
+    line_top = top + title_h + gap
+    for i, (line, sb) in enumerate(zip(sub_lines, sbs)):
+        lx = text_left + (max_text_w - (sb[2] - sb[0])) // 2 - sb[0]
+        ly = line_top + i * (line_h + sub_line_gap) - sb[1]
+        draw_text_with_shadow((lx, ly), line, sub_font, (255, 255, 255, 235), stroke=1)
+        print(f"subtitle line {i + 1}: '{line}' bbox x=[{lx + sb[0]}, {lx + sb[2]}] (text area {text_left}..{text_right})")
+
+    canvas = canvas.convert("RGB")
     canvas.save(FEATURE_OUT, format="PNG", optimize=True)
-    print(f"wrote {FEATURE_OUT} {canvas.size} {FEATURE_OUT.stat().st_size/1024:.1f}KB")
+    print(f"wrote {FEATURE_OUT} {canvas.size} mode={canvas.mode} {FEATURE_OUT.stat().st_size/1024:.1f}KB")
 
 
 def main() -> int:

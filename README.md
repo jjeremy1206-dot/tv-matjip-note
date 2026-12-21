@@ -172,7 +172,8 @@ Pages 가 그 브랜치를 바라보고 있으므로 위 피드 주소가 바로
   2. `gradle.properties` 또는 `-PADMOB_APP_ID=… -PADMOB_BANNER_ID=…`
   3. 위가 모두 비어 있으면 **Google 공식 테스트 ID** 기본값: 앱 `ca-app-pub-3940256099942544~3347511713`, 배너 `ca-app-pub-3940256099942544/6300978111`
 - `./gradlew :app:generateDebugBuildConfig` 후 `app/build/generated/source/buildConfig/debug/com/tvmatjip/android/BuildConfig.java` 의 `ADMOB_APP_ID`/`ADMOB_BANNER_ID` 와 APK 매니페스트의 `com.google.android.gms.ads.APPLICATION_ID` 로 반영 여부를 확인할 수 있습니다.
-- Play Store 출시 자료는 `store/` 폴더에 정리했습니다(`store/store-listing-ko.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png`, 생성 스크립트 `store/make_store_graphics.py`).
+- Play Store 출시 자료는 `store/` 폴더에 정리했습니다(`store/store-listing-ko.md`, `store/icon-512.png`, `store/feature-graphic-1024x500.png`, 생성 스크립트 `store/make_store_graphics.py`, 폰 스크린샷 `store/screenshots/phone/` 6장 · 후처리/검증 `store/process_screenshots.py`).
+- 폰 스크린샷은 에뮬레이터 없이 Robolectric + Roborazzi JVM 렌더 테스트(`app/src/screenshotTest/java/com/tvmatjip/android/screenshots/StoreScreenshotsTest.kt`)로 실제 앱 화면을 1080×1920으로 캡처합니다: `./gradlew --no-daemon testDebugUnitTest --tests "com.tvmatjip.android.screenshots.StoreScreenshotsTest" -PscreenshotTests` 후 `python3 store/process_screenshots.py`(RGBA → 24비트 RGB, 규격 검증). 지도(WebView)·홈 위젯(런처) 장면은 JVM에서 그려지지 않아 제외했고 `store-listing-ko.md` 9번에 적어 두었습니다.
 
 ### 매일 밤 새 맛집 로컬 알림 (v0.7.0)
 - **무료·서버 없음**: FCM·유료 푸시 서버 없이 기기의 **WorkManager 주기 작업**(`PeriodicWorkRequest`, 24시간 간격)이 백그라운드에서 기본 원격 피드 `https://jjeremy1206-dot.github.io/tv-matjip-note/broadcasts.json`(설정에서 바꾼 주소가 있으면 그 주소)를 조회합니다.
@@ -239,7 +240,7 @@ tv-matjip-android/
 │   └── tests/                               # 수집기·지오코더 테스트(네트워크 불필요)
 ├── public/broadcasts.json                   # Pages 로 배포되는 데이터 사본(앱 assets와 동일, 위경도 포함)
 ├── public/privacy.html                      # 개인정보처리방침 페이지(Pages gh-pages 루트로 복사 배포, v0.5.0 광고 고지 포함)
-├── store/                                   # Play Store 출시 자료 (store-listing-ko.md, icon-512.png, feature-graphic-1024x500.png, make_store_graphics.py)
+├── store/                                   # Play Store 출시 자료 (store-listing-ko.md, icon-512.png, feature-graphic-1024x500.png, make_store_graphics.py, process_screenshots.py, screenshots/phone/ 6장)
 └── README.md
 ```
 

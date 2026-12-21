@@ -59,6 +59,13 @@ val hasReleaseSigning = releaseStoreFile != null &&
     !releaseKeyAlias.isNullOrEmpty() &&
     !releaseKeyPassword.isNullOrEmpty()
 
+// ── JVM Compose 스크린샷 렌더(Robolectric + Roborazzi) ─────────────────────
+// 스토어 스크린샷(store/screenshots/phone/*.png)을 에뮬레이터 없이 실제 Compose 화면 그대로
+// JVM 에서 렌더해 뽑을 때만 쓴다. `-PscreenshotTests` 를 붙였을 때만 소스·의존성이 추가되어
+// 기본 `./gradlew test` 에는 영향이 없다(인급동과 같은 방식).
+// 실행: ./gradlew --no-daemon testDebugUnitTest --tests "*StoreScreenshotsTest*" -PscreenshotTests
+val screenshotTestsEnabled: Boolean = providers.gradleProperty("screenshotTests").isPresent
+
 android {
     namespace = "com.tvmatjip.android"
     compileSdk = 36
@@ -134,6 +141,21 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        if (screenshotTestsEnabled) {
+            unitTests.isIncludeAndroidResources = true
+            unitTests.all { test ->
+                // Roborazzi: 캡처 PNG 를 실제로 기록하도록 기록 모드로 실행
+                test.systemProperty("roborazzi.test.record", "true")
+                // Robolectric android-all jar(~150MB)는 작업공간 안에 캐시되도록 한다.
+                test.systemProperty("user.home", System.getenv("HOME") ?: "/workspace")
+                val tmpDir = layout.buildDirectory.dir("test-tmp").get().asFile.apply { mkdirs() }
+                test.systemProperty("java.io.tmpdir", tmpDir.absolutePath)
+            }
+        }
+    }
+
+    if (screenshotTestsEnabled) {
+        sourceSets.getByName("test").java.srcDir("src/screenshotTest/java")
     }
 }
 
@@ -167,4 +189,13 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+
+    if (screenshotTestsEnabled) {
+        // JVM(에뮬레이터 없이)에서 실제 Compose 앱 화면을 렌더해 PNG 로 저장
+        testImplementation("org.robolectric:robolectric:4.18.1")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi:1.49.0")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.49.0")
+        testImplementation("androidx.compose.ui:ui-test-junit4")
+        debugImplementation("androidx.compose.ui:ui-test-manifest")
+    }
 }

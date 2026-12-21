@@ -2,7 +2,7 @@
 
 > 대상 버전: **0.9.0** (versionCode 16) · 패키지 `com.tvmatjip.android`
 > 기준일: 2026-12-21 · 수록 맛집 **2,253곳** (TV 방송 1,690 + 유튜브 셀럽 446 + 2026 미쉐린 가이드 117)
-> 스토어 이미지: `icon-512.png`, `feature-graphic-1024x500.png` (생성 스크립트 `make_store_graphics.py`)
+> 스토어 이미지: `icon-512.png`, `feature-graphic-1024x500.png` (생성 스크립트 `make_store_graphics.py`), 폰 스크린샷 `screenshots/phone/` 6장 (1080×1920 RGB PNG, `process_screenshots.py` 로 검증)
 
 ---
 
@@ -136,16 +136,17 @@ https://jjeremy1206-dot.github.io/tv-matjip-note/privacy.html
 
 | 항목 | 응답 초안 |
 | --- | --- |
-| 앱이 수집·공유하는 데이터 (앱 자체) | 없음 — 회원가입·로그인·분석 도구 없음. **다만 v0.9.0부터 대략적 위치(Approximate location) 항목을 아래처럼 선언** |
-| **대략적 위치 (v0.9.0 추가)** | **수집(Collected) · 공유 안 함(Not shared) · 앱 기능(App functionality) · 선택 사항(Optional) · 일시적 처리(Ephemeral)** — 사용자가 홈의 '내 주변' 버튼을 누르고 권한을 허용한 경우에만 `ACCESS_COARSE_LOCATION`으로 위치를 한 번 읽어 기기 안에서 거리 계산에만 쓰고 저장·전송하지 않음. `ACCESS_FINE_LOCATION`(정확한 위치)은 미사용 |
-| 써드파티 광고 SDK (Google AdMob) | **광고 식별자(기기 또는 기타 ID)**, 대략적인 위치(IP 기반), 앱 상호작용(광고 노출·클릭) 등이 수집·공유될 수 있음 |
-| 수집·공유 목적 | 앱 기능(내 주변 거리순 정렬 — 기기 내 처리만), 광고 또는 마케팅, 앱 기능 측정(광고 성과) |
-| 선택적 여부 | 위치: **선택 사항**(거부해도 앱 사용 가능). 광고 데이터: 아님(광고 표시에 필요) |
-| 전송 시 암호화 | 예 (HTTPS). 앱 자체는 위치를 전송하지 않음 |
-| 삭제 요청 | 위치는 저장하지 않음. 기기 설정에서 광고 ID 삭제·재설정 가능 |
+| 앱이 수집·공유하는 데이터 (앱 자체) | 없음 — 회원가입·로그인·분석 도구 없음. **v0.9.0의 '내 주변 거리순' 위치 사용도 기기 안에서만 처리하고 서버로 전송하지 않으므로 수집(Collected)으로 선언하지 않는다** |
+| **앱 자체 위치 사용 (v0.9.0, 선언 대상 아님)** | **수집 안 함(Not collected).** 사용자가 홈의 '내 주변 거리순으로 보기'를 누르고 권한을 허용한 경우에만 `ACCESS_COARSE_LOCATION`(대략적 위치)으로 위치를 한 번 읽어 **기기 안에서 거리 계산에만 사용**하고 저장·전송하지 않는다. 기기 밖으로 나가지 않으므로 Play 데이터 보안의 '수집'에 해당하지 않아 선언하지 않는다. `ACCESS_FINE_LOCATION`(정확한 위치)은 미사용. 개인정보처리방침에 "대략적 위치를 기기 내에서만 사용하고 서버로 전송하지 않음"을 명시 |
+| 써드파티 광고 SDK (Google AdMob) — 별도 선언 | AdMob SDK가 **광고 ID(광고 식별자, 기기 또는 기타 ID)**, IP 기반 대략적 위치, 앱 상호작용(광고 노출·클릭) 등을 **별도로 수집·공유**할 수 있음. 앱 자체 위치 사용과 섞지 않고 SDK 데이터만 따로 선언 |
+| 수집·공유 목적 | 앱 자체: 없음(위치 거리 계산은 기기 내 처리만). AdMob SDK: 광고 또는 마케팅, 앱 기능 측정(광고 성과) |
+| 선택적 여부 | 앱 자체 위치: 선택 사항(권한을 거부해도 지역 칩으로 앱 사용 가능, 수집 선언 없음). 광고 데이터: 아님(광고 표시에 필요) |
+| 전송 시 암호화 | 예 (HTTPS) — AdMob SDK 통신. 앱 자체는 위치를 전송하지 않음 |
+| 삭제 요청 | 앱 자체 위치는 저장하지 않음. 기기 설정에서 광고 ID 삭제·재설정 가능 |
 
-- Play Console 설문 경로: `앱 콘텐츠` → `데이터 보안` → 데이터 유형에서 **위치 → 대략적 위치**를 선택하고 위 표대로 답합니다(수집: 예, 공유: 아니요, 처리 목적: 앱 기능, 선택 사항: 예, 일시적 처리: 예). 정확한 위치(Precise location)는 선택하지 않습니다.
-- 정확한 데이터 보안 항목은 Google AdMob 공식 "데이터 보안" 안내의 최신 목록을 Play Console 설문에 그대로 반영하세요.
+- Play Console 설문 경로: `앱 콘텐츠` → `데이터 보안` → 데이터 유형에서 **위치 항목(대략적 위치·정확한 위치 모두)을 선택하지 않습니다.** 앱 자체 위치 사용은 기기 안에서만 처리되고 서버로 전송하지 않아 '수집'으로 신고할 데이터가 아닙니다.
+- **AdMob SDK 항목만 별도 선언**: Google Mobile Ads SDK가 수집·공유하는 항목(광고 ID, IP 기반 대략 위치, 앱 상호작용 등)은 Google Mobile Ads SDK의 공식 "데이터 공개(Data disclosure)" 안내 표대로 채웁니다. 제출 시점에 SDK 안내 페이지를 다시 확인하세요.
+- 나중에 위치를 서버로 보내거나 정확한 위치 권한을 추가하면 그때 "대략적/정확한 위치 — 수집(Collected), 앱 기능(App functionality) 목적, 공유 없음"으로 바꿔 선언해야 합니다.
 
 ## 8. 출시 노트 (Play Console '새 버전 출시 노트', 500자 이내)
 
@@ -181,11 +182,21 @@ TV맛집노트 v0.9.0 (versionCode 16)
 | 파일 | 규격 | 용도 |
 | --- | --- | --- |
 | `store/icon-512.png` | 512×512 PNG (24-bit, 252KB) | 앱 아이콘 (Play Store 등록용 고해상도) |
-| `store/feature-graphic-1024x500.png` | 1024×500 PNG (24-bit, 299KB) | 그래픽 이미지 (코랄 오렌지 그라데이션 + 3D TV 로고 + "TV맛집노트" / "TV에 나온 맛집을 날짜별로") |
+| `store/feature-graphic-1024x500.png` | 1024×500 PNG (24-bit RGB, 285KB) | 그래픽 이미지 (코랄 오렌지 그라데이션 + 3D TV 로고 + "TV맛집노트" / "TV·유튜브에 나온 맛집, 미쉐린 가이드 수록 맛집까지 한 번에") |
+| `store/screenshots/phone/01-home.png` | 1080×1920 PNG (24-bit RGB, 218KB) | 폰 스크린샷 1 — 홈(방송·유튜브) 최근 목록, 지역 칩 '서울' 선택, 방영일·프로그램·대표메뉴·요약이 채워진 카드 |
+| `store/screenshots/phone/02-nearby.png` | 1080×1920 PNG (24-bit RGB, 234KB) | 폰 스크린샷 2 — 홈 '내 주변 거리순 정렬 중' (서울시청 공공장소 좌표 기준, 카드마다 '약 500m 이내' 거리 표시, 위치 미전송 안내) |
+| `store/screenshots/phone/04-detail.png` | 1080×1920 PNG (24-bit RGB, 105KB) | 폰 스크린샷 3 — 가게 상세 바텀시트(굴한마당: 대표메뉴·가격·블로그 후기·주소·전화·지도 버튼) |
+| `store/screenshots/phone/05-michelin.png` | 1080×1920 PNG (24-bit RGB, 197KB) | 폰 스크린샷 4 — 미쉐린 탭(빕 구르망 · 서울 필터, 51곳, 비공식 안내 문구 유지) |
+| `store/screenshots/phone/06-search.png` | 1080×1920 PNG (24-bit RGB, 201KB) | 폰 스크린샷 5 — 검색 탭 '국수' 결과 255곳(키보드 없음) |
+| `store/screenshots/phone/07-alert.png` | 1080×1920 PNG (24-bit RGB, 190KB) | 폰 스크린샷 6 — 설정 '매일 밤 새 맛집 알림' 스위치 ON + 관심 시도(서울·인천·경기)·프로그램(생생정보·생방송 투데이) 선택 |
 
-- 생성 스크립트: `store/make_store_graphics.py` (원본 로고 `/workspace/downloads/tv-matjip-logo-bold-1.png`, 시스템 한글 폰트 Noto Sans CJK KR)
-- 참고: 그래픽 이미지의 부제가 아직 `TV에 나온 맛집을 날짜별로`입니다. 유튜브 셀럽·미쉐린까지 담으려면 `SUBTITLE` 을 바꿔 다시 만들 수 있습니다(등록 자체에는 필수 아님).
-- **아직 없는 것**: 휴대폰 스크린샷 2~8장(최소 2장, 16:9 또는 9:16, 320~3,840px) — 에뮬레이터나 실기기에서 홈·미쉐린 탭·지도·상세 화면을 캡처해 추가해야 합니다.
+- 생성·검증 스크립트: `store/make_store_graphics.py` (아이콘·피처 그래픽, 원본 로고 `/workspace/downloads/tv-matjip-logo-bold-1.png`, 시스템 한글 폰트 Noto Sans CJK KR), `store/process_screenshots.py` (폰 스크린샷 알파 제거·RGB 변환·규격 검증)
+- 피처 그래픽 부제는 2026-12-21에 `TV에 나온 맛집을 날짜별로` → `TV·유튜브에 나온 맛집, 미쉐린 가이드 수록 맛집까지 한 번에`로 바꾸고 두 줄로 나눠 텍스트 영역(514~980px) 안에 맞췄습니다. '미쉐린 공식' 같은 제휴 오인 문구는 쓰지 않았습니다.
+- 폰 스크린샷 렌더 방법: 이 작업 환경에는 adb·에뮬레이터·실기기가 없어(시스템 이미지·/dev/kvm 없음), 인급동과 같은 방식으로 **Robolectric 4.18.1 + Roborazzi 1.49.0**으로 실제 `TV맛집노트` Compose 앱 화면(`TvMatjipApp` + 실제 `AppViewModel`, 원격 피드 2,253곳 갱신 완료 상태)을 432dp×768dp·400dpi(1080×1920px)로 JVM 렌더해 캡처했습니다. 테스트 소스는 `app/src/screenshotTest/java/com/tvmatjip/android/screenshots/StoreScreenshotsTest.kt`이고 앱 프로덕션 코드·versionCode·AdMob ID·서명 설정은 바꾸지 않았습니다. 다시 만들 때는 `./gradlew --no-daemon testDebugUnitTest --tests "com.tvmatjip.android.screenshots.StoreScreenshotsTest" -PscreenshotTests` 실행 후 `python3 store/process_screenshots.py`로 RGB 변환·규격 검증을 합니다.
+- **스크린샷에서 뺀 장면 2개**
+  - `03-map.png`(지도 탭): 지도는 Leaflet + OpenStreetMap 타일을 `WebView`로 그리는데, JVM(Robolectric) 렌더에서는 WebView 내용이 빈 배경으로만 나와 지도 타일·마커·요약 카드가 찍히지 않았습니다(프로브 캡처로 확인). 빈 타일을 스토어에 올리지 않으려고 제외했으니, 지도 장면은 에뮬레이터나 실기기에서 다시 캡처해 추가하세요.
+  - `08-widget.png`(홈 위젯): 런처(홈 화면) 환경이 없어 제외했습니다. 6장(최소 2장, 대형 형식 자격 4장 이상)으로도 제출에는 충분합니다.
+- JVM 렌더라 안드로이드 상태바는 그려지지 않았고, 하단 AdMob 배너는 광고 뷰 높이가 0이라 구분선만 보입니다(빈 광고 박스·'Test Ad' 없음). 실제 광고 배너와 상태바가 포함된 화면이 필요하면 에뮬레이터·실기기에서 따로 캡처하세요.
 - 선택 사항: 태블릿 스크린샷, 7인치/10인치 그래픽.
 
 ## 10. 출시 전 남은 일 (체크리스트)
@@ -194,6 +205,6 @@ TV맛집노트 v0.9.0 (versionCode 16)
 - [x] **실 AdMob ID 발급·반영**: 앱 ID `ca-app-pub-4102758359140001~6241297958`, 배너 `ca-app-pub-4102758359140001/8473901594` 를 `local.properties` 에 기입해 v0.8.3부터 실광고 빌드에 반영
 - [x] 실 AdMob ID 반영 후 **최종 AAB 재빌드** (v0.9.0)
 - [ ] Play Console 앱 등록: 앱 이름·간단한 설명·자세한 설명·아이콘·그래픽·스크린샷 업로드
-- [ ] 앱 콘텐츠 설문: 콘텐츠 등급, 광고 포함, **데이터 보안(대략적 위치 항목 추가 — 7번 초안 참고)**, 개인정보처리방침 URL
+- [ ] 앱 콘텐츠 설문: 콘텐츠 등급, 광고 포함, **데이터 보안(앱 자체 위치는 수집 미선언, AdMob SDK 항목만 별도 선언 — 7번 초안 참고)**, 개인정보처리방침 URL
 - [ ] 개발자 연락처 이메일(Play Console 계정 이메일) 확인
 - [ ] 비공개 테스트 트랙(개인 계정: 테스터 12명·14일)으로 설치해 테스트 광고 → 실 광고 전환 확인
