@@ -3,8 +3,12 @@
 TV 방송(생방송 투데이·2TV 생생정보·6시 내고향·동네 한 바퀴·생활의 달인·오늘N·전현무계획 등)에
 소개된 맛집을 **날짜별로 모아 보고, 찜해 두고, 지도·전화·블로그 후기로 바로 이어 주는** 안드로이드 앱입니다.
 
-- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.7.1** (versionCode 11)
+- 패키지: `com.tvmatjip.android` / 앱 이름: **TV맛집노트** / 버전 **0.9.0** (versionCode 16)
 - Kotlin + Jetpack Compose + Material 3 / minSdk 26, target·compile SDK 36 (AGP 8.10.1 · Gradle 8.11.1 · Kotlin 2.0.21)
+- **v0.9.0 기능**:
+  - **관심 알림**: 설정에서 관심 시도(8개 권역)와 프로그램을 여러 개 선택해 저장하고, `NewBroadcastWorker`가 조건에 맞는 새 맛집만 알림(미선택 시 기존처럼 전체 알림, 알림 제목에 조건 표시 "관심 지역 새 맛집 3곳 — 인천 · 생방송 투데이").
+  - **내 주변 거리순**: 홈의 "내 주변 거리순으로 보기" 토글. 버튼을 눌렀을 때만 대략적 위치(`ACCESS_COARSE_LOCATION`, FINE 미사용) 권한을 요청하고, 하버사인 거리로 정렬(같은 좌표는 최근 방송일순). 거리는 "약 1.2km" / 1km 미만은 "약 500m 이내"로 표시, 위치는 기기 안에서만 계산·서버 미전송, 권한 거부 시 지역 칩으로 대체 안내.
+  - **홈 위젯(Jetpack Glance)**: 최근 방송 맛집 3곳과 실제 방송일("최근 방송 맛집 · 12월 20일") 표시. 위젯은 원격 JSON을 직접 받지 않고 앱이 받아 둔 로컬 캐시를 읽으며, 앱 데이터 갱신(밤 WorkManager·앱 새로고침) 때 함께 갱신. 탭하면 앱 홈으로 열림.
 - **Play Store 출시 준비(v0.7.1)**: compileSdk·targetSdk 를 36(Android 16)으로 올렸습니다. 지도 타일을 앱 배포가 제한되는 OpenStreetMap 재단 공개 타일에서 **OpenStreetMap France(osmfr)** 무료 타일로 바꾸고(출처 표기 · 앱 식별 User-Agent `TVMatjipNote/0.7.1` · WebView 캐시 `LOAD_DEFAULT`), 저장소 밖 업로드 키(`/workspace/.keys/tv-matjip-upload.jks`)로 서명한 `.aab`(Play App Bundle)를 만듭니다.
 - **새 맛집 알림(v0.7.0)**: 유료 서버·FCM 없이 WorkManager 주기 작업이 매일 밤 21:40(KST) 이후 원격 피드를 확인해, 새 방영일이 올라오면 로컬 알림(NotificationCompat)을 띄웁니다. 설정에서 스위치(기본 ON)·알림 관심 지역·`지금 새 맛집 확인 / 테스트 알림` 버튼을 제공합니다. 알림을 탭하면 그 방영일 목록으로 이동합니다.
 - **지도 위치 안내(v0.7.0)**: 지도 탭 상단에 “일부 위치는 동·구 단위 근사값이라 실제 가게와 차이가 있을 수 있어요” 안내를 넣고, `coordPrecision` 이 `exact` 가 아닌 마커 카드·상세 화면에는 "대략적 위치" 표시를 붙입니다.

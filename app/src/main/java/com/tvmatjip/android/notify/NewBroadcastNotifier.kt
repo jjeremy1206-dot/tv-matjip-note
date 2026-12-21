@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.tvmatjip.android.MainActivity
 import com.tvmatjip.android.R
 import com.tvmatjip.android.data.BroadcastRepository
+import com.tvmatjip.android.widget.HomeWidgetUpdater
 import java.time.LocalDate
 
 /**
@@ -139,6 +140,10 @@ object NewBroadcastNotifier {
         val latest = NotificationLogic.latestAirDate(feed.items)
             ?: return CheckResult(false, false, false, null, null, "피드에 방영일이 없어요.")
 
+        // 밤 WorkManager 가 받아 둔 피드로 홈 위젯도 함께 갱신한다(v0.9.0).
+        // 위젯은 원격 JSON 을 직접 받지 않고, 여기서 저장한 로컬 스냅샷을 읽는다.
+        runCatching { HomeWidgetUpdater.sync(app, feed.items) }
+
         val last = NotificationPrefs.lastNotifiedDate(app)
         val isNewDate = NotificationLogic.shouldNotify(latest, last)
         if (!isNewDate && !forceTest) {
@@ -148,9 +153,20 @@ object NewBroadcastNotifier {
             )
         }
 
-        val region = NotificationPrefs.region(app) ?: NotificationLogic.REGION_ALL
-        val content = NotificationLogic.build(feed.items, region, todayIso, latest)
-            ?: return CheckResult(false, false, isNewDate, latest, null, "알림 문구를 만들지 못했어요.")
+        // v0.9.0: 시도 다중선택 + 프로그램 다중선택. 둘 다 비어 있으면 전체 알림.
+        val filter = NotificationFilter(
+            regions = NotificationPrefs.regions(app),
+            programs = NotificationPrefs.programs(app)
+        )
+        val content = NotificationLogic.build(feed.items, filter, todayIso, latest)
+        if (content == null) {
+            val message = if (NotificationLogic.hasCondition(filter)) {
+                "관심 조건(${NotificationLogic.conditionLabel(filter)})에 맞는 맛집이 없어요. (최신 방영일 $latest)"
+            } else {
+                "알림 문구를 만들지 못했어요."
+            }
+            return CheckResult(false, false, isNewDate, latest, null, message)
+        }
 
         if (!hasPermission(app)) {
             val reason = if (needsRuntimePermission(app)) {

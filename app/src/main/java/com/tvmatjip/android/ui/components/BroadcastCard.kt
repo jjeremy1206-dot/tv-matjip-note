@@ -34,7 +34,9 @@ fun BroadcastCard(
     isFavorite: Boolean,
     onOpen: () -> Unit,
     onToggleFavorite: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** "내 주변" 거리순 정렬(v0.9.0)일 때의 거리 라벨. 예: "약 1.2km" */
+    distanceLabel: String? = null
 ) {
     val michelin = BroadcastFilters.isMichelin(item)
     Card(
@@ -96,6 +98,7 @@ fun BroadcastCard(
                     item.address.ifBlank { item.region }
                 } else {
                     buildString {
+                        if (!distanceLabel.isNullOrBlank()) append("📍 ").append(distanceLabel).append(" · ")
                         append(item.region)
                         if (item.corner.isNotBlank()) append(" · ").append(item.corner)
                     }

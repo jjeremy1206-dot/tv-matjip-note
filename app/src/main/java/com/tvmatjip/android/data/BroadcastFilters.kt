@@ -240,14 +240,16 @@ object BroadcastFilters {
         return ordered + rest
     }
 
+    /** 주요 맛집 프로그램 선호 순서. 필터 칩·알림 조건 라벨의 순서로 쓴다. */
+    val PREFERRED_PROGRAMS: List<String> = listOf(
+        "2TV 생생정보", "생방송 투데이", "풍자 또간집", "오늘N", "6시 내고향", "동네 한 바퀴",
+        "생활의 달인", "전현무계획4", "1박 2일 시즌4", "THE 맛있는 녀석들", "성시경의 먹을텐데", "쯔양"
+    )
+
     /** 데이터에 있는 프로그램 목록. 주요 맛집 프로그램을 앞에 두고 나머지는 가나다. */
     fun availablePrograms(items: List<BroadcastItem>): List<String> {
-        val preferred = listOf(
-            "2TV 생생정보", "생방송 투데이", "풍자 또간집", "오늘N", "6시 내고향", "동네 한 바퀴",
-            "생활의 달인", "전현무계획4", "1박 2일 시즌4", "THE 맛있는 녀석들", "성시경의 먹을텐데", "쯔양"
-        )
         val found = items.map { it.program }.filter { it.isNotBlank() }.distinct()
-        val ordered = preferred.filter { p -> found.any { it.equals(p, ignoreCase = true) } }
+        val ordered = PREFERRED_PROGRAMS.filter { p -> found.any { it.equals(p, ignoreCase = true) } }
         val rest = found.filter { f -> ordered.none { it.equals(f, ignoreCase = true) } }.sorted()
         return ordered + rest
     }

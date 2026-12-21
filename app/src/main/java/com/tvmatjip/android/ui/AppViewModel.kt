@@ -12,10 +12,12 @@ import com.tvmatjip.android.data.BroadcastFeed
 import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
 import com.tvmatjip.android.data.BroadcastRepository
+import com.tvmatjip.android.data.NearbyLogic
 import com.tvmatjip.android.notify.NewBroadcastNotifier
 import com.tvmatjip.android.notify.NewBroadcastScheduler
-import com.tvmatjip.android.notify.NotificationLogic
+import com.tvmatjip.android.notify.NotificationFilter
 import com.tvmatjip.android.notify.NotificationPrefs
+import com.tvmatjip.android.widget.HomeWidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,13 +88,49 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var notificationsEnabled by mutableStateOf(NotificationPrefs.isEnabled(application))
         private set
 
-    /** 설정에서 고른 알림 관심 지역. 아직 고르지 않았으면 null(→ 현재 지역 필터 또는 전체). */
-    var notificationRegionChoice by mutableStateOf(NotificationPrefs.region(application))
+    /** v0.9.0 관심 알림: 시도(권역) 다중선택. 비어 있으면 전체. */
+    var notificationRegions by mutableStateOf(NotificationPrefs.regions(application))
         private set
 
-    /** 화면에 보여 줄 유효 관심 지역: 저장된 선택 → 현재 홈 지역 필터 → 전체. */
-    val notificationRegion: String
-        get() = notificationRegionChoice ?: selectedRegion ?: NotificationLogic.REGION_ALL
+    /** v0.9.0 관심 알림: 프로그램 다중선택. 비어 있으면 전체. */
+    var notificationPrograms by mutableStateOf(NotificationPrefs.programs(application))
+        private set
+
+    /** 현재 저장된 관심 알림 조건(시도 + 프로그램). */
+    val notificationFilter: NotificationFilter
+        get() = NotificationFilter(notificationRegions, notificationPrograms)
+
+    // ── 내 주변 거리순 정렬 (v0.9.0) ───────────────────────────────
+
+    /** "내 주변" 거리순 정렬이 켜져 있는지. 위치는 기기 안에서만 쓰고 저장·전송하지 않는다. */
+    var nearbyEnabled by mutableStateOf(false)
+        private set
+    private var nearbyLat: Double? = null
+    private var nearbyLng: Double? = null
+
+    val nearbyActive: Boolean
+        get() = nearbyEnabled && nearbyLat != null && nearbyLng != null
+
+    fun enableNearby(lat: Double, lng: Double) {
+        nearbyLat = lat
+        nearbyLng = lng
+        nearbyEnabled = true
+        message = "내 주변 거리순으로 정렬했어요. 거리는 대략적 위치 기준이라 실제와 다를 수 있어요."
+    }
+
+    fun disableNearby() {
+        nearbyEnabled = false
+        nearbyLat = null
+        nearbyLng = null
+    }
+
+    /** 카드에 보여 줄 거리 라벨(예: "약 1.2km"). 내 주변이 꺼져 있거나 좌표가 없으면 null. */
+    fun distanceLabelFor(item: BroadcastItem): String? {
+        if (!nearbyEnabled) return null
+        val lat = nearbyLat ?: return null
+        val lng = nearbyLng ?: return null
+        return NearbyLogic.distanceLabel(item, lat, lng)
+    }
 
     /** 설정의 '지금 새 맛집 확인 / 테스트 알림' 진행 중 여부. */
     var notificationChecking by mutableStateOf(false)
@@ -125,6 +163,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 dataSource = DataSource.REMOTE_CACHE
                 fetchedAtMillis = prefs.getLong(KEY_FETCHED_AT, 0L)
                 applyPendingOpenDate()
+                syncHomeWidget(cached.items)
                 return
             }
         }
@@ -134,6 +173,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 feed = it
                 dataSource = DataSource.ASSET
                 applyPendingOpenDate()
+                syncHomeWidget(it.items)
             }
             .onFailure {
                 message = "내장 방송 데이터를 읽지 못했습니다: ${it.message}"
@@ -172,6 +212,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         BroadcastFilters.availableRegions(fetchedTv).contains(label)
                     }
                     applyPendingOpenDate()
+                    syncHomeWidget(fetched.items)
                     message = "최신 방송 데이터 ${fetched.items.size}곳을 받았습니다.".takeIf { showResultMessage }
                 }
                 .onFailure { error ->
@@ -205,6 +246,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     feed = it
                     dataSource = DataSource.ASSET
                     fetchedAtMillis = 0L
+                    syncHomeWidget(it.items)
                     message = "내장 데이터로 되돌렸습니다."
                 }
                 .onFailure { message = "내장 데이터를 읽지 못했습니다: ${it.message}" }
@@ -244,7 +286,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * 방송·유튜브 홈 목록. 필터 조건(feed·날짜·방송사·프로그램·지역)이 바뀔 때만 다시 계산하고,
      * 같은 조건에서 재구성될 때는 캐시된 목록을 돌려준다. 모든 필터는 AND 로 함께 걸린다.
      */
-    private val broadcastHomeItemsState = derivedStateOf {
+    private val broadcastBaseItemsState = derivedStateOf {
         BroadcastFilters.sortedForDisplay(
             BroadcastFilters.byRegion(
                 BroadcastFilters.byProgram(
@@ -257,6 +299,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 selectedRegion
             )
         )
+    }
+
+    /** "내 주변"이 켜져 있으면 필터 결과를 거리순으로 다시 정렬한다(같은 좌표는 최근 방영일순). */
+    private val broadcastHomeItemsState = derivedStateOf {
+        val base = broadcastBaseItemsState.value
+        val lat = nearbyLat
+        val lng = nearbyLng
+        if (nearbyEnabled && lat != null && lng != null) {
+            NearbyLogic.rank(base, lat, lng).map { it.item }
+        } else {
+            base
+        }
     }
     val broadcastFilteredItems: List<BroadcastItem> get() = broadcastHomeItemsState.value
 
@@ -402,19 +456,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         else NewBroadcastScheduler.cancel(getApplication())
     }
 
-    /** 설정 화면을 열었을 때, 아직 고른 적이 없으면 현재 홈 지역 필터(또는 전체)를 기본값으로 저장한다. */
-    fun initNotificationRegionFromFilterIfUnset() {
-        if (notificationRegionChoice == null) {
-            val initial = selectedRegion ?: NotificationLogic.REGION_ALL
-            notificationRegionChoice = initial
-            NotificationPrefs.setRegion(getApplication(), initial)
-        }
+    /** 설정 화면의 알림 관심 시도(권역) 다중선택 토글. */
+    fun toggleNotificationRegion(region: String) {
+        val next = notificationRegions.toMutableSet()
+        if (!next.add(region)) next.remove(region)
+        notificationRegions = next
+        NotificationPrefs.setRegions(getApplication(), next)
     }
 
-    fun setNotificationRegion(region: String) {
-        val value = if (region.isBlank()) NotificationLogic.REGION_ALL else region
-        notificationRegionChoice = value
-        NotificationPrefs.setRegion(getApplication(), value)
+    /** 설정 화면의 알림 관심 프로그램 다중선택 토글. */
+    fun toggleNotificationProgram(program: String) {
+        val next = notificationPrograms.toMutableSet()
+        if (!next.add(program)) next.remove(program)
+        notificationPrograms = next
+        NotificationPrefs.setPrograms(getApplication(), next)
+    }
+
+    /** 알림 관심 조건을 모두 풀고 전체 새 맛집 알림으로 되돌린다. */
+    fun clearNotificationFilter() {
+        notificationRegions = emptySet()
+        notificationPrograms = emptySet()
+        NotificationPrefs.setRegions(getApplication(), emptySet())
+        NotificationPrefs.setPrograms(getApplication(), emptySet())
+    }
+
+    /** 홈 위젯 캐시를 다시 쓰고 위젯을 갱신한다(원격 통신 없음). */
+    private fun syncHomeWidget(items: List<BroadcastItem>) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            runCatching { HomeWidgetUpdater.sync(app, items) }
+        }
     }
 
     /** 설정의 '지금 새 맛집 확인 / 테스트 알림' 버튼: 지금 원격 피드를 확인하고 알림을 한 번 띄워 본다. */

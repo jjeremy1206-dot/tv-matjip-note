@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tvmatjip.android.BuildConfig
 import com.tvmatjip.android.R
+import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.notify.NewBroadcastNotifier
 import com.tvmatjip.android.notify.NotificationLogic
 import com.tvmatjip.android.ui.AppViewModel
@@ -60,9 +61,8 @@ fun SettingsScreen(
     val context = LocalContext.current
     var hasNotifPermission by remember { mutableStateOf(NewBroadcastNotifier.hasPermission(context)) }
 
-    // 설정을 처음 열었을 때, 알림 관심 지역을 고른 적이 없으면 현재 홈 지역 필터(또는 전체)를 기본값으로 저장한다.
+    // 설정을 열 때 알림 권한 허용 상태를 다시 읽는다.
     LaunchedEffect(Unit) {
-        viewModel.initNotificationRegionFromFilterIfUnset()
         hasNotifPermission = NewBroadcastNotifier.hasPermission(context)
     }
 
@@ -157,30 +157,91 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Text(
-                "알림 관심 지역",
+                "관심 알림 조건 (여러 개 선택 가능)",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "고른 지역의 맛집만 골라 알려드려요. 그 지역 방송분이 없으면 전체 건수와 함께 알려드려요.",
+                "아무것도 고르지 않으면 모든 새 맛집을 알려드려요. 시도나 프로그램을 고르면 그 조건에 맞는 새 맛집만 알려드려요. " +
+                    "시도와 프로그램을 함께 고르면 둘 다 맞는 곳만 알려드려요.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(6.dp))
+
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "시도 (관심 지역)",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(4.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                NotificationLogic.REGION_OPTIONS.forEach { region ->
+                BroadcastFilters.REGION_ORDER.forEach { region ->
+                    val selected = region in viewModel.notificationRegions
                     FilterChip(
-                        selected = viewModel.notificationRegion == region,
+                        selected = selected,
                         onClick = {
-                            viewModel.setNotificationRegion(region)
-                            onMessage("알림 관심 지역: $region")
+                            viewModel.toggleNotificationRegion(region)
+                            onMessage(
+                                if (selected) "알림 관심 지역에서 $region 뺐어요"
+                                else "알림 관심 지역에 $region 추가했어요"
+                            )
                         },
                         label = { Text(region) }
                     )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "프로그램",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(4.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                viewModel.programOptions.forEach { program ->
+                    val selected = program in viewModel.notificationPrograms
+                    val shortName = BroadcastFilters.programShortName(program)
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            viewModel.toggleNotificationProgram(program)
+                            onMessage(
+                                if (selected) "알림 관심 프로그램에서 $shortName 뺐어요"
+                                else "알림 관심 프로그램에 $shortName 추가했어요"
+                            )
+                        },
+                        label = { Text(shortName) }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            val filter = viewModel.notificationFilter
+            Text(
+                text = if (filter.isEmpty) {
+                    "현재 조건: 없음 — 모든 새 맛집 알림"
+                } else {
+                    "현재 조건: ${NotificationLogic.conditionLabel(filter)}" +
+                        " (해당 맛집 ${NotificationLogic.countForFilter(viewModel.broadcastItems, filter)}곳)"
+                },
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (!filter.isEmpty) {
+                TextButton(onClick = {
+                    viewModel.clearNotificationFilter()
+                    onMessage("알림 관심 조건을 모두 풀었어요. 이제 모든 새 맛집을 알려드려요.")
+                }) {
+                    Text("관심 조건 모두 해제 (전체 알림)")
                 }
             }
 
@@ -281,6 +342,8 @@ fun SettingsScreen(
             Text(
                 text = "TV맛집노트는 회원가입·로그인 없이 이름·전화번호 같은 개인정보를 수집하지 않습니다. " +
                     "찜·설정값은 기기에만 저장되고, 방송 맛집 목록(broadcasts.json)을 불러옵니다. " +
+                    "'내 주변'을 눌렀을 때만 대략적 위치(ACCESS_COARSE_LOCATION)를 허용해 거리를 기기 안에서 계산하며, " +
+                    "위치는 저장하거나 서버로 보내지 않습니다. 홈 위젯은 기기에 저장된 최신 목록을 보여줍니다. " +
                     "하단 배너 광고는 Google AdMob 이 게재하며, 광고 식별자(ADID)가 맞춤형 광고에 사용될 수 있습니다. " +
                     "자세한 내용과 맞춤형 광고 거부 방법은 방침에서 확인하세요.",
                 style = MaterialTheme.typography.bodySmall,

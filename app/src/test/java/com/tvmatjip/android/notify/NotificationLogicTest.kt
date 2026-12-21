@@ -16,12 +16,13 @@ class NotificationLogicTest {
         id: String,
         date: String = "2026-12-18",
         region: String = "서울 마포구",
-        restaurant: String = "가게-$id"
+        restaurant: String = "가게-$id",
+        program: String = "생방송 투데이"
     ) = BroadcastItem(
         id = id,
         airDate = date,
         broadcaster = "SBS",
-        program = "생방송 투데이",
+        program = program,
         restaurant = restaurant,
         region = region,
         lat = 37.5,
@@ -187,6 +188,129 @@ class NotificationLogicTest {
         assertEquals("성수족발 · 진미평양냉면 외 2곳", NotificationLogic.previewNames(items, limit = 2))
         assertEquals("성수족발 · 진미평양냉면 · 우래옥 · 을밀대", NotificationLogic.previewNames(items, limit = 10))
         assertEquals("", NotificationLogic.previewNames(emptyList()))
+    }
+
+    // ── 다중선택 관심 조건 (v0.9.0) ────────────────────────────────
+
+    /** 인천/서울 × 생방송 투데이/2TV 생생정보 조합 4곳 */
+    private fun mixedDay(): List<BroadcastItem> = listOf(
+        item("m1", region = "인천 연수구", restaurant = "인천투데이", program = "생방송 투데이"),
+        item("m2", region = "인천 연수구", restaurant = "인천생생", program = "2TV 생생정보"),
+        item("m3", region = "서울 강남구", restaurant = "서울투데이", program = "생방송 투데이"),
+        item("m4", region = "서울 강남구", restaurant = "서울생생", program = "2TV 생생정보")
+    )
+
+    @Test
+    fun `조건을 아무것도 고르지 않으면 기존처럼 전체 새 맛집 알림이다`() {
+        val filter = NotificationFilter()
+        assertTrue(filter.isEmpty)
+        assertFalse(NotificationLogic.hasCondition(filter))
+        assertEquals(4, NotificationLogic.countForFilter(mixedDay(), filter))
+        val content = NotificationLogic.build(mixedDay(), filter, todayIso = "2026-12-18")!!
+        assertEquals("오늘 방송된 TV 맛집 4곳이 올라왔어요", content.title)
+        assertTrue(content.body.startsWith("대표: "))
+        // "전체"만 들어 있는 조건도 조건 없음으로 본다
+        assertFalse(NotificationLogic.hasCondition(NotificationFilter(regions = setOf("전체"))))
+    }
+
+    @Test
+    fun `시도와 프로그램이 모두 맞는 항목만 알림한다`() {
+        val filter = NotificationFilter(regions = setOf("인천"), programs = setOf("생방송 투데이"))
+        assertEquals(1, NotificationLogic.countForFilter(mixedDay(), filter))
+        val content = NotificationLogic.build(mixedDay(), filter, todayIso = "2026-12-18")!!
+        assertEquals("관심 지역 새 맛집 1곳 — 인천 · 생방송 투데이", content.title)
+        assertEquals("대표: 인천투데이", content.body)
+        assertEquals("인천투데이", content.preview)
+        assertFalse(content.body.contains("인천생생"))
+        assertFalse(content.body.contains("서울투데이"))
+    }
+
+    @Test
+    fun `시도만 고르면 그 시도 항목만, 프로그램만 고르면 그 프로그램만 알림한다`() {
+        val regionOnly = NotificationLogic.build(
+            mixedDay(), NotificationFilter(regions = setOf("인천")), todayIso = "2026-12-18"
+        )!!
+        assertEquals("관심 지역 새 맛집 2곳 — 인천", regionOnly.title)
+        assertEquals("대표: 인천투데이 · 인천생생", regionOnly.body)
+
+        val programOnly = NotificationLogic.build(
+            mixedDay(), NotificationFilter(programs = setOf("2TV 생생정보")), todayIso = "2026-12-18"
+        )!!
+        assertEquals("관심 프로그램 새 맛집 2곳 — 2TV 생생정보", programOnly.title)
+        assertFalse(programOnly.body.contains("인천투데이"))
+        assertTrue(programOnly.body.contains("인천생생"))
+    }
+
+    @Test
+    fun `조건과 일치하지 않거나 조건에 맞는 항목이 없으면 알림을 만들지 않는다`() {
+        val noneInRegion = NotificationFilter(regions = setOf("제주"), programs = setOf("생방송 투데이"))
+        assertEquals(0, NotificationLogic.countForFilter(mixedDay(), noneInRegion))
+        assertNull(NotificationLogic.build(mixedDay(), noneInRegion, todayIso = "2026-12-18"))
+
+        val noneInProgram = NotificationFilter(regions = setOf("인천"), programs = setOf("쯔양"))
+        assertEquals(0, NotificationLogic.countForFilter(mixedDay(), noneInProgram))
+        assertNull(NotificationLogic.build(mixedDay(), noneInProgram, todayIso = "2026-12-18"))
+    }
+
+    @Test
+    fun `조건 필터는 항목별로 일치와 불일치를 가린다`() {
+        val filter = NotificationFilter(regions = setOf("인천"), programs = setOf("생방송 투데이"))
+        val day = mixedDay()
+        assertTrue(NotificationLogic.matches(day[0], filter))
+        assertFalse(NotificationLogic.matches(day[1], filter))
+        assertFalse(NotificationLogic.matches(day[2], filter))
+        assertFalse(NotificationLogic.matches(day[3], filter))
+
+        val regionOnly = NotificationFilter(regions = setOf("인천"))
+        assertTrue(NotificationLogic.matches(day[0], regionOnly))
+        assertTrue(NotificationLogic.matches(day[1], regionOnly))
+        assertFalse(NotificationLogic.matches(day[2], regionOnly))
+
+        val programOnly = NotificationFilter(programs = setOf("생방송 투데이"))
+        assertTrue(NotificationLogic.matches(day[0], programOnly))
+        assertFalse(NotificationLogic.matches(day[1], programOnly))
+        assertTrue(NotificationLogic.matches(day[2], programOnly))
+    }
+
+    @Test
+    fun `조건 라벨은 시도와 프로그램 순서를 정하고 너무 길면 줄인다`() {
+        assertEquals(
+            "서울 · 인천 · 2TV 생생정보 외 1개",
+            NotificationLogic.conditionLabel(
+                NotificationFilter(
+                    regions = setOf("인천", "서울"),
+                    programs = setOf("생방송 투데이", "2TV 생생정보")
+                )
+            )
+        )
+        assertEquals(
+            "서울 · 인천 · 2TV 생생정보",
+            NotificationLogic.conditionLabel(
+                NotificationFilter(regions = setOf("인천", "서울"), programs = setOf("2TV 생생정보"))
+            )
+        )
+        assertEquals("인천", NotificationLogic.conditionLabel(NotificationFilter(regions = setOf("인천"))))
+        assertEquals("쯔양", NotificationLogic.conditionLabel(NotificationFilter(programs = setOf("쯔양"))))
+        assertEquals("", NotificationLogic.conditionLabel(NotificationFilter()))
+    }
+
+    @Test
+    fun `조건 알림도 미쉐린은 빼고 오늘이 아닌 날은 날짜를 본문에 넣는다`() {
+        val michelin = BroadcastItem(
+            id = "mic",
+            airDate = "2026-12-18",
+            broadcaster = "미쉐린",
+            program = "생방송 투데이",
+            restaurant = "미쉐린집",
+            region = "인천"
+        )
+        val items = mixedDay() + michelin
+        val filter = NotificationFilter(regions = setOf("인천"), programs = setOf("생방송 투데이"))
+        assertEquals(1, NotificationLogic.countForFilter(items, filter))
+        val content = NotificationLogic.build(items, filter, todayIso = "2026-12-19")!!
+        assertEquals("관심 지역 새 맛집 1곳 — 인천 · 생방송 투데이", content.title)
+        assertEquals("12.18 (금) 방송 · 대표: 인천투데이", content.body)
+        assertFalse(content.body.contains("미쉐린집"))
     }
 
     // ── 예약 시각 계산 ────────────────────────────────────────────

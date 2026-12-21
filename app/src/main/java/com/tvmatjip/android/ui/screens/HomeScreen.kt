@@ -1,5 +1,8 @@
 package com.tvmatjip.android.ui.screens
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.LiveTv
+import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,11 +36,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,11 +51,14 @@ import androidx.compose.ui.unit.dp
 import com.tvmatjip.android.data.BroadcastFilters
 import com.tvmatjip.android.data.BroadcastItem
 import com.tvmatjip.android.data.CalendarGrid
+import com.tvmatjip.android.data.MapMarkers
 import com.tvmatjip.android.ui.AppViewModel
 import com.tvmatjip.android.ui.FeedCategory
 import com.tvmatjip.android.ui.components.AdBanner
 import com.tvmatjip.android.ui.components.BroadcastCard
 import com.tvmatjip.android.ui.components.DateCalendarSheet
+import com.tvmatjip.android.util.NearbyLocation
+import kotlinx.coroutines.launch
 
 /**
  * 홈(v0.8.2 컴팩트 상단):
@@ -67,6 +77,49 @@ fun HomeScreen(
     val counts = viewModel.dateCounts
     var showCalendar by rememberSaveable { mutableStateOf(false) }
     val michelinMode = viewModel.feedCategory == FeedCategory.MICHELIN
+
+    // ── 내 주변 거리순 정렬(v0.9.0) ───────────────────────────────
+    // 권한은 "내 주변" 버튼을 눌렀을 때만 묻고, 대략적 위치(ACCESS_COARSE_LOCATION)만 쓴다.
+    // 받은 위치는 기기 안에서 거리 계산에만 쓰고 저장·전송하지 않는다.
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var nearbyNote by remember { mutableStateOf<String?>(null) }
+
+    fun fetchNearbyLocation() {
+        scope.launch {
+            val location = NearbyLocation.current(context)
+            if (location != null) {
+                viewModel.enableNearby(location.latitude, location.longitude)
+                nearbyNote = null
+            } else {
+                viewModel.disableNearby()
+                nearbyNote = "현재 위치를 확인하지 못했어요. 바로 위 지역 칩에서 원하는 권역(인천·서울·경기 등)을 골라 보세요."
+            }
+        }
+    }
+
+    val nearbyPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            fetchNearbyLocation()
+        } else {
+            viewModel.disableNearby()
+            nearbyNote = "위치 권한이 없어 '내 주변' 대신 지역 칩으로 찾아드려요. " +
+                "위 지역 칩에서 원하는 권역(서울·인천·경기 등)을 골라 보세요."
+        }
+    }
+
+    val onNearbyClick: () -> Unit = {
+        if (viewModel.nearbyActive) {
+            viewModel.disableNearby()
+            nearbyNote = null
+        } else if (NearbyLocation.hasPermission(context)) {
+            fetchNearbyLocation()
+        } else {
+            nearbyPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 대분류 전환 세그먼트(슬림): 방송·유튜브 | 미쉐린
@@ -104,6 +157,15 @@ fun HomeScreen(
                             ),
                             selected = viewModel.selectedDate != null,
                             onClick = { showCalendar = true }
+                        )
+                    }
+
+                    // 내 주변 거리순 정렬 토글(v0.9.0): 누를 때만 대략적 위치 권한을 묻는다.
+                    item(key = "nearby") {
+                        NearbySection(
+                            active = viewModel.nearbyActive,
+                            note = nearbyNote,
+                            onClick = onNearbyClick
                         )
                     }
 
@@ -221,6 +283,7 @@ fun HomeScreen(
                             isFavorite = viewModel.isFavorite(item.id),
                             onOpen = { onOpen(item) },
                             onToggleFavorite = { viewModel.toggleFavorite(item.id) },
+                            distanceLabel = if (michelinMode) null else viewModel.distanceLabelFor(item),
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 5.dp, bottom = 5.dp)
                         )
                     }
@@ -239,6 +302,75 @@ fun HomeScreen(
             onSelectDate = { viewModel.selectedDate = it },
             onDismiss = { showCalendar = false }
         )
+    }
+}
+
+/**
+ * "내 주변" 거리순 정렬 토글(v0.9.0).
+ * 켜져 있으면 좌표 근사 안내(지도 탭과 같은 문구)와 위치 미전송 안내를 함께 보여 준다.
+ * 권한을 거부하거나 위치를 못 찾았을 때는 [note] 로 지역 칩 사용을 안내한다(막다른 길 없음).
+ */
+@Composable
+private fun NearbySection(
+    active: Boolean,
+    note: String?,
+    onClick: () -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(10.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 3.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(36.dp)
+                .clip(shape)
+                .background(if (active) colorScheme.primaryContainer.copy(alpha = 0.75f) else colorScheme.surface)
+                .border(
+                    1.dp,
+                    if (active) colorScheme.primary.copy(alpha = 0.45f) else colorScheme.outlineVariant,
+                    shape
+                )
+                .clickable(onClick = onClick)
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.MyLocation,
+                contentDescription = null,
+                tint = colorScheme.primary,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = if (active) "내 주변 거리순 정렬 중 · 끄려면 누르세요" else "내 주변 거리순으로 보기",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        if (active || note != null) {
+            Spacer(Modifier.height(4.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                color = colorScheme.tertiaryContainer.copy(alpha = 0.7f)
+            ) {
+                Text(
+                    text = note ?: (MapMarkers.APPROXIMATE_NOTICE +
+                        " · 거리는 대략적 위치 기준이라 실제와 다를 수 있고, 위치는 기기 밖으로 보내지 않아요."),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
+            }
+        }
     }
 }
 

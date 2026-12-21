@@ -86,8 +86,8 @@ android {
         applicationId = "com.tvmatjip.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.8.3"
+        versionCode = 16
+        versionName = "0.9.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -158,6 +158,9 @@ dependencies {
 
     // 매일 밤 새 맛집 로컬 알림(v0.7.0): WorkManager 주기 작업
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+
+    // 홈 위젯(v0.9.0): Jetpack Glance AppWidget
+    implementation("androidx.glance:glance-appwidget:1.1.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

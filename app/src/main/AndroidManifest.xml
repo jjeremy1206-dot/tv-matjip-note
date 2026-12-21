@@ -7,6 +7,12 @@
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <!-- Android 13+ : 매일 밤 새 맛집 로컬 알림(v0.7.0) 런타임 권한 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+        v0.9.0 "내 주변" 거리순 정렬: 대략적 위치만 쓰고(ACCESS_COARSE_LOCATION),
+        정확한 위치(ACCESS_FINE_LOCATION)는 선언하지 않는다.
+        사용자가 "내 주변" 버튼을 눌렀을 때만 요청하며, 받은 위치는 기기 안 거리 계산에만 쓰고 전송하지 않는다.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -33,6 +39,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 홈 위젯(v0.9.0, Jetpack Glance): 앱이 저장해 둔 로컬 캐시만 읽어 최근 방송 맛집 3곳을 보여 준다. -->
+        <receiver
+            android:name=".widget.HomeWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tvmatjip_widget_info" />
+        </receiver>
     </application>
 
 </manifest>
