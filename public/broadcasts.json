@@ -1,9 +1,31 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T21:27:16+09:00",
+  "updatedAt": "2026-12-27T21:33:58+09:00",
   "generatedBy": "github-actions-collector",
   "notes": "방송사 공개 자료와 방송 직후 보도로 확인한 사실 정보만 수록합니다. 확인되지 않은 주소·전화·가격은 비워 두고, 각 항목에 원문 출처 링크를 붙입니다.",
   "items": [
+    {
+      "id": "mbn-altoran-625-haengbokhanmadang",
+      "airDate": "2026-12-27",
+      "broadcaster": "MBN",
+      "channel": "MBN",
+      "program": "알토란",
+      "episode": "625회",
+      "corner": "안성훈의 반찬로드 - 용인 산나물소갈비찜",
+      "restaurant": "행복한마당",
+      "region": "경기 용인시 처인구",
+      "address": "경기 용인시 처인구 양지읍 중부대로 2065-9 (양지읍 양지리 790-3)",
+      "phone": "031-321-7800",
+      "mainMenu": "산나물 소갈비찜 · 산나물 등갈비찜 · 산나물 훈제오리찜 · 산나물 한우육개장",
+      "priceNote": "산나물 소갈비찜(소) 42,000원, 산나물 등갈비찜(소) 36,000원, 산나물 한우육개장 12,000원",
+      "summary": "MBN 《알토란》 625회 '안성훈의 반찬로드'에 나온 용인 양지읍 산나물갈비찜 전문점. 직접 기른 산나물과 소갈비를 가마솥에 끓인 산나물 소갈비찜과 갓나물무침이 소개됐다. 화~토 11:00~20:00(브레이크 15:30~17:00), 일 11:00~15:00, 월 휴무.",
+      "sourceUrl": "https://www.bntnews.co.kr/article/view/bnt202612270058",
+      "sourceName": "bnt뉴스 (MBN 알토란 625회)",
+      "verifiedAt": "2026-12-27",
+      "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%EC%95%8C%ED%86%A0%EB%9E%80%20625%ED%9A%8C%20%ED%96%89%EB%B3%B5%ED%95%9C%EB%A7%88%EB%8B%B9%20%EC%9A%A9%EC%9D%B8",
+      "lat": 37.228190218100536,
+      "lng": 127.27073957966311
+    },
     {
       "id": "kbs-dongne-400-suksok-angilgil",
       "airDate": "2026-12-26",
