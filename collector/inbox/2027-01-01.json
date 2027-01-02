@@ -180,6 +180,46 @@
       "sourceName": "tzuyang쯔양 유튜브",
       "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%ED%98%B8%EC%95%BC%EB%B6%84%EC%8B%9D%20%EA%B4%91%EC%A3%BC%20%EC%83%81%EC%B6%94%ED%8A%80%EA%B9%80%20%EB%96%A1%EB%B3%B6%EC%9D%B4",
       "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "sbs-today-4157-haesumi-hwangjetang",
+      "airDate": "2027-01-01",
+      "broadcaster": "SBS",
+      "channel": "SBS",
+      "program": "생방송 투데이",
+      "episode": "4157회",
+      "corner": "신년특집 맛불작전 - 기운을 복돋는 한끼 대전 (만두전골 vs 통문어 해천탕)",
+      "restaurant": "해수미 황제탕",
+      "region": "경기 안양시 동안구",
+      "address": "경기 안양시 동안구 관악대로320번길 14 1층 (관양동 1444-4)",
+      "phone": "0507-1395-5292",
+      "mainMenu": "황제탕 · 해신탕 · 능이 통오리 한방백숙 · 한방누룽지백숙",
+      "priceNote": "황제탕 170,000원, 해신탕(특) 115,000원, 해신탕(대) 75,000원, 해신탕(중) 52,000원, 능이통오리한방백숙 75,000원",
+      "summary": "안양 관양동의 보양식집. 능이 통오리 한방백숙에 피문어·전복을 얹은 황제탕과 해신탕이 대표이며 마지막에 찹쌀죽을 낸다. 매일 11:00~21:00.",
+      "sourceUrl": "https://aridong.tistory.com/6048",
+      "sourceName": "아리동동 (생방송 투데이 4157회)",
+      "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%ED%95%B4%EC%88%98%EB%AF%B8%20%ED%99%A9%EC%A0%9C%ED%83%95%20%EC%95%88%EC%96%91%20%EC%83%9D%EB%B0%A9%EC%86%A1%ED%88%AC%EB%8D%B0%EC%9D%B4%204157%ED%9A%8C",
+      "verifiedAt": "2027-01-02"
+    },
+    {
+      "id": "sbs-today-4157-hoeryeong-sonmanduguk",
+      "airDate": "2027-01-01",
+      "broadcaster": "SBS",
+      "channel": "SBS",
+      "program": "생방송 투데이",
+      "episode": "4157회",
+      "corner": "신년특집 맛불작전 - 기운을 복돋는 한끼 대전 (만두전골 vs 통문어 해천탕)",
+      "restaurant": "회령손만두국",
+      "region": "경기 양평군",
+      "address": "경기 양평군 용문면 용문로 827 (광탄리 161-7)",
+      "phone": "031-775-2955",
+      "mainMenu": "회령손만두국 · 회령떡만두국 · 회령 뚝배기 · 회령전골",
+      "priceNote": "회령손만두국 11,000원, 회령떡만두국 12,000원, 회령 뚝배기 11,000원, 회령전골 40,000원, 녹두빈대떡 11,000원",
+      "summary": "양평 용문의 이북식 손만두 노포. 함경북도 회령식의 큼직하고 둥근 손만두를 맑고 슴슴한 육수에 낸다. 회령전골·뚝배기·녹두빈대떡도 인기. 매일 09:00~19:00(라스트오더 18:30), 수요일 휴무.",
+      "sourceUrl": "https://aridong.tistory.com/6048",
+      "sourceName": "아리동동 (생방송 투데이 4157회)",
+      "blogUrl": "https://search.naver.com/search.naver?ssc=tab.blog.all&query=%ED%9A%8C%EB%A0%B9%EC%86%90%EB%A7%8C%EB%91%90%EA%B5%AD%20%EC%96%91%ED%8F%89%20%EC%83%9D%EB%B0%A9%EC%86%A1%ED%88%AC%EB%8D%B0%EC%9D%B4%204157%ED%9A%8C",
+      "verifiedAt": "2027-01-02"
     }
   ]
 }
